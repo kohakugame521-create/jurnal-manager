@@ -1,101 +1,3 @@
-<?php
-declare(strict_types=1);
-
-require_once __DIR__ . '/config.php';
-
-$isApi = isset($_GET['api']);
-
-if ($isApi) {
-    header('Content-Type: application/json; charset=utf-8');
-    header('X-Content-Type-Options: nosniff');
-
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-
-    if ($method === 'GET') {
-        $action = $_GET['action'] ?? 'list';
-        $query = http_build_query(['action' => $action]);
-        $url = APPS_SCRIPT_URL . (str_contains(APPS_SCRIPT_URL, '?') ? '&' : '?') . $query;
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => 25,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        ]);
-        $response = curl_exec($ch);
-        $errNo = curl_errno($ch);
-        $error = curl_error($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($errNo !== 0) {
-            http_response_code(502);
-            echo json_encode(['status' => 'error', 'message' => 'Gagal menghubungi Apps Script: ' . $error]);
-            exit;
-        }
-
-        http_response_code($status >= 200 && $status < 600 ? $status : 200);
-        echo $response ?: json_encode(['status' => 'error', 'message' => 'Respons kosong dari Apps Script']);
-        exit;
-    }
-
-    if ($method === 'POST') {
-        $rawBody = file_get_contents('php://input') ?: '';
-        $decoded = json_decode($rawBody, true);
-        if (!is_array($decoded)) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'Payload JSON tidak valid']);
-            exit;
-        }
-
-        if (PROXY_SHARED_TOKEN !== '') {
-            $decoded['_token'] = PROXY_SHARED_TOKEN;
-        }
-
-        $payload = json_encode($decoded, JSON_UNESCAPED_UNICODE);
-
-        $ch = curl_init(APPS_SCRIPT_URL);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_TIMEOUT => 45,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json; charset=utf-8',
-                'Content-Length: ' . strlen($payload),
-            ],
-        ]);
-        $response = curl_exec($ch);
-        $errNo = curl_errno($ch);
-        $error = curl_error($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($errNo !== 0) {
-            http_response_code(502);
-            echo json_encode(['status' => 'error', 'message' => 'Gagal mengirim ke Apps Script: ' . $error]);
-            exit;
-        }
-
-        http_response_code($status >= 200 && $status < 600 ? $status : 200);
-        echo $response ?: json_encode(['status' => 'success', 'message' => 'Terkirim ke Apps Script']);
-        exit;
-    }
-
-    http_response_code(405);
-    echo json_encode(['status' => 'error', 'message' => 'Method tidak diizinkan']);
-    exit;
-}
-
-$headers21 = [
-    'Terbit', 'No', 'ID', 'Author', 'Email Corresponding Author', 'Afiliasi',
-    'Judul', 'Desk Review', 'Submit Revisi', 'Editor', 'Reviewer A', 'Reviewer B',
-    'LOA', 'Copyediting', 'PUBLISH', 'Halaman', 'Urutan Publish',
-    'SUDAH BAYAR', 'KODE VA', 'JALUR', 'BUKTI BAYAR',
-];
-?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -106,13 +8,13 @@ $headers21 = [
     :root { --bg:#f8fafc; --panel:#0f172a; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --primary:#2563eb; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
-    aside { width:250px; background:var(--panel); color:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
+    aside { width:250px; background:var(--panel); color:#fff; padding:20px; display:flex; flex-direction:column; gap:10px; }
     aside h1 { font-size:18px; margin:0; }
-    .nav-btn { width:100%; text-align:left; background:transparent; color:#cbd5e1; border:0; padding:10px 12px; border-radius:8px; cursor:pointer; }
+    .nav-btn { width:100%; text-align:left; background:transparent; color:#cbd5e1; border:0; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; }
     .nav-btn.active, .nav-btn:hover { background:#1e293b; color:#fff; }
     main { flex:1; padding:24px; overflow:auto; }
     .toolbar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:16px; }
-    .btn { background:var(--primary); color:#fff; border:0; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .btn { background:var(--primary); color:#fff; border:0; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; }
     .btn.secondary { background:#fff; color:var(--text); border:1px solid var(--border); }
     .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
@@ -121,11 +23,12 @@ $headers21 = [
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { border-bottom:1px solid var(--border); padding:9px 10px; white-space:nowrap; text-align:left; }
     th { background:#f1f5f9; position:sticky; top:0; }
-    .status { margin-top:auto; font-size:12px; padding:10px; border-radius:8px; background:#1e293b; }
-    dialog { border:1px solid var(--border); border-radius:12px; padding:20px; width:min(680px,95vw); }
+    .status { margin-top:auto; font-size:12px; padding:10px; border-radius:8px; background:#1e293b; border-left:4px solid #f59e0b; }
+    dialog { border:1px solid var(--border); border-radius:12px; padding:20px; width:min(700px,95vw); }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
-    input, select { padding:8px; border:1px solid var(--border); border-radius:8px; color:var(--text); }
+    input, select { padding:8px; border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; }
+    .empty { padding:24px; text-align:center; color:var(--muted); font-size:14px; }
   </style>
 </head>
 <body>
@@ -136,7 +39,7 @@ $headers21 = [
     </div>
     <button class="nav-btn active" data-view="dashboard">Dashboard</button>
     <button class="nav-btn" data-view="table">Data Naskah (21 Kolom)</button>
-    <button class="nav-btn" data-view="sync">Sinkronisasi Sheets</button>
+    <button class="nav-btn" data-view="sync">Koneksi &amp; Log</button>
     <div id="syncStatus" class="status">Memuat data dari Sheets...</div>
   </aside>
 
@@ -165,190 +68,232 @@ $headers21 = [
     <section id="view-table" class="table-wrap" style="display:none;">
       <table>
         <thead>
-          <tr>
-            <?php foreach ($headers21 as $col): ?>
-              <th><?= htmlspecialchars($col, ENT_QUOTES, 'UTF-8') ?></th>
-            <?php endforeach; ?>
-            <th>Aksi</th>
-          </tr>
+          <tr id="tableHead"></tr>
         </thead>
         <tbody id="rowsBody"></tbody>
       </table>
+      <div id="emptyState" class="empty" style="display:none;">Belum ada data di Google Sheets.</div>
     </section>
 
     <section id="view-sync" class="card" style="display:none;">
-      <h3>Status Backend (Server-Side Proxy)</h3>
-      <p style="color:var(--muted);font-size:14px;">
-        URL Google Apps Script tidak lagi ditanam di HTML browser. Semua baca/tulis (<code>doGet</code> &amp; <code>doPost</code>) melewati <code>index.php?api=1</code>.
+      <h3>Koneksi Google Apps Script</h3>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;">
+        URL default sudah ditanam di file ini. Ubah di bawah hanya jika kamu pindah deployment.
       </p>
-      <button class="btn" id="testApiBtn">Uji Koneksi doGet</button>
-      <pre id="apiLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="scriptUrlInput" style="flex:1;min-width:280px;" placeholder="https://script.google.com/macros/s/.../exec">
+        <button class="btn" id="saveUrlBtn">Simpan URL</button>
+        <button class="btn secondary" id="testApiBtn">Uji doGet</button>
+      </div>
+      <pre id="apiLog" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;min-height:80px;"></pre>
     </section>
   </main>
 
   <dialog id="naskahDialog">
     <form method="dialog" id="naskahForm">
-      <h3>Input / Update Naskah</h3>
-      <div class="grid">
-        <?php foreach ($headers21 as $col): ?>
-          <?php if ($col === 'BUKTI BAYAR') continue; ?>
-          <label>
-            <?= htmlspecialchars($col, ENT_QUOTES, 'UTF-8') ?>
-            <input name="<?= htmlspecialchars($col, ENT_QUOTES, 'UTF-8') ?>">
-          </label>
-        <?php endforeach; ?>
-        <label>
-          Bukti Bayar (PDF/Gambar)
-          <input type="file" id="buktiFile" accept=".pdf,image/*">
-        </label>
-      </div>
+      <h3 style="margin-top:0;">Input / Update Naskah</h3>
+      <div class="grid" id="formFields"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-        <button class="btn secondary" value="cancel">Batal</button>
-        <button class="btn" id="saveBtn" value="default">Simpan ke Sheets</button>
+        <button class="btn secondary" type="button" id="cancelBtn">Batal</button>
+        <button class="btn" type="submit" id="saveBtn">Simpan ke Sheets</button>
       </div>
     </form>
   </dialog>
 
   <script>
-    const HEADERS = <?= json_encode($headers21, JSON_UNESCAPED_UNICODE) ?>;
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGUtAdou2u-VjWeYiif02jiOKJupn8-Yc9BDTV3o7lKXsQs95qCUpLC-zLmIVfl6-3cA/exec";
+    const URL_STORAGE_KEY = "jurnal_manager_script_url";
+
+    const HEADERS = [
+      "Terbit", "No", "ID", "Author", "Email Corresponding Author", "Afiliasi",
+      "Judul", "Desk Review", "Submit Revisi", "Editor", "Reviewer A", "Reviewer B",
+      "LOA", "Copyediting", "PUBLISH", "Halaman", "Urutan Publish",
+      "SUDAH BAYAR", "KODE VA", "JALUR", "BUKTI BAYAR"
+    ];
+
     let rows = [];
 
-    const setStatus = (msg, ok = true) => {
-      const el = document.getElementById('syncStatus');
+    function getScriptUrl() {
+      return (localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_SCRIPT_URL).trim();
+    }
+
+    function setStatus(msg, color = "#22c55e") {
+      const el = document.getElementById("syncStatus");
       el.textContent = msg;
-      el.style.borderLeft = `4px solid ${ok ? '#22c55e' : '#ef4444'}`;
-    };
+      el.style.borderLeftColor = color;
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function initUi() {
+      document.getElementById("tableHead").innerHTML =
+        HEADERS.map(h => `<th>${escapeHtml(h)}</th>`).join("") + "<th>Aksi</th>";
+
+      const fieldsHtml = HEADERS
+        .filter(h => h !== "BUKTI BAYAR")
+        .map(h => `<label>${escapeHtml(h)}<input name="${escapeHtml(h)}"></label>`)
+        .join("") + `<label>Bukti Bayar (PDF/Gambar)<input type="file" id="buktiFile" accept=".pdf,image/*"></label>`;
+      document.getElementById("formFields").innerHTML = fieldsHtml;
+
+      document.getElementById("scriptUrlInput").value = getScriptUrl();
+    }
 
     async function fetchRows() {
-      setStatus('Sinkronisasi ke Sheets...');
+      const url = getScriptUrl();
+      setStatus("Sinkronisasi ke Sheets...", "#f59e0b");
       try {
-        const res = await fetch('?api=1&action=list', { cache: 'no-store' });
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=list`, { cache: "no-store" });
         const json = await res.json();
         rows = Array.isArray(json.rows) ? json.rows : [];
+        document.getElementById("apiLog").textContent = JSON.stringify(json, null, 2);
         renderAll();
-        setStatus(`Terhubung • ${rows.length} baris`);
+        setStatus(`Terhubung • ${rows.length} baris`, "#22c55e");
       } catch (err) {
         rows = [];
         renderAll();
-        setStatus('Gagal memuat Sheets', false);
+        document.getElementById("apiLog").textContent = "Error doGet: " + err.message;
+        setStatus("Gagal memuat Sheets", "#ef4444");
       }
     }
 
     function renderAll() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const ed = document.getElementById('editionFilter').value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const ed = document.getElementById("editionFilter").value;
 
       const editions = [...new Set(rows.map(r => r.Terbit).filter(Boolean))].sort();
-      const sel = document.getElementById('editionFilter');
+      const sel = document.getElementById("editionFilter");
       const prev = sel.value;
-      sel.innerHTML = '<option value="">Semua Edisi</option>' + editions.map(e => `<option value="${e}">${e}</option>`).join('');
+      sel.innerHTML = '<option value="">Semua Edisi</option>' +
+        editions.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
       sel.value = prev;
 
       const filtered = rows.filter(r => {
-        const matchEd = !ed || String(r.Terbit || '') === ed;
+        const matchEd = !ed || String(r.Terbit || "") === ed;
         const matchQ = !q || JSON.stringify(r).toLowerCase().includes(q);
         return matchEd && matchQ;
       });
 
-      document.getElementById('statTotal').textContent = rows.length;
-      document.getElementById('statLoa').textContent = rows.filter(r => String(r.LOA || '').includes('Terkirim')).length;
-      document.getElementById('statPaid').textContent = rows.filter(r => String(r['SUDAH BAYAR'] || '').toLowerCase() === 'ya').length;
-      document.getElementById('statPub').textContent = rows.filter(r => String(r.PUBLISH || '').toLowerCase() === 'ya').length;
+      document.getElementById("statTotal").textContent = rows.length;
+      document.getElementById("statLoa").textContent = rows.filter(r => String(r.LOA || "").includes("Terkirim")).length;
+      document.getElementById("statPaid").textContent = rows.filter(r => String(r["SUDAH BAYAR"] || "").toLowerCase() === "ya").length;
+      document.getElementById("statPub").textContent = rows.filter(r => String(r.PUBLISH || "").toLowerCase() === "ya").length;
 
-      const tbody = document.getElementById('rowsBody');
+      const tbody = document.getElementById("rowsBody");
+      const empty = document.getElementById("emptyState");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
       tbody.innerHTML = filtered.map(r => {
-        const tds = HEADERS.map(h => `<td>${escapeHtml(r[h] ?? '')}</td>`).join('');
-        const id = encodeURIComponent(r.ID ?? '');
+        const tds = HEADERS.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("");
+        const id = encodeURIComponent(r.ID ?? "");
         return `<tr>${tds}<td><button class="btn secondary" onclick="editRow('${id}')">Edit</button></td></tr>`;
-      }).join('');
-    }
-
-    function escapeHtml(v) {
-      return String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      }).join("");
     }
 
     window.editRow = function(encodedId) {
       const id = decodeURIComponent(encodedId);
       const item = rows.find(r => String(r.ID) === String(id)) || {};
-      const form = document.getElementById('naskahForm');
+      const form = document.getElementById("naskahForm");
       HEADERS.forEach(h => {
-        if (form.elements[h]) form.elements[h].value = item[h] ?? '';
+        if (form.elements[h]) form.elements[h].value = item[h] ?? "";
       });
-      document.getElementById('naskahDialog').showModal();
+      document.getElementById("naskahDialog").showModal();
     };
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    document.getElementById('addBtn').addEventListener('click', () => {
-      document.getElementById('naskahForm').reset();
-      document.getElementById('naskahDialog').showModal();
+    document.getElementById("addBtn").addEventListener("click", () => {
+      document.getElementById("naskahForm").reset();
+      document.getElementById("naskahDialog").showModal();
     });
 
-    document.getElementById('saveBtn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      const form = document.getElementById('naskahForm');
-      const data = {};
-      HEADERS.forEach(h => { if (form.elements[h]) data[h] = form.elements[h].value.trim(); });
+    document.getElementById("cancelBtn").addEventListener("click", () => {
+      document.getElementById("naskahDialog").close();
+    });
 
-      const fileInput = document.getElementById('buktiFile');
+    document.getElementById("naskahForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = {};
+      HEADERS.forEach(h => {
+        if (form.elements[h]) data[h] = form.elements[h].value.trim();
+      });
+
+      const fileInput = document.getElementById("buktiFile");
       let buktiPayload = null;
       if (fileInput.files && fileInput.files[0]) {
         const f = fileInput.files[0];
         buktiPayload = { name: f.name, mimeType: f.type, base64: await fileToBase64(f) };
       }
 
-      setStatus('Menyimpan ke Sheets & Drive...');
-      const res = await fetch('?api=1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'upsert_naskah', data, buktiBayar: buktiPayload })
-      });
-      const json = await res.json();
-      document.getElementById('apiLog').textContent = JSON.stringify(json, null, 2);
-      document.getElementById('naskahDialog').close();
-      await fetchRows();
+      setStatus("Menyimpan ke Sheets & Drive...", "#f59e0b");
+      try {
+        await fetch(getScriptUrl(), {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "upsert_naskah", data, buktiBayar: buktiPayload })
+        });
+        document.getElementById("naskahDialog").close();
+        setTimeout(fetchRows, 1200);
+      } catch (err) {
+        document.getElementById("apiLog").textContent = "Error doPost: " + err.message;
+        setStatus("Gagal menyimpan", "#ef4444");
+      }
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', fetchRows);
-    document.getElementById('searchInput').addEventListener('input', renderAll);
-    document.getElementById('editionFilter').addEventListener('change', renderAll);
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (val) localStorage.setItem(URL_STORAGE_KEY, val);
+      fetchRows();
+    });
 
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const csvLines = [HEADERS.map(h => `"${h.replace(/"/g, '""')}"`).join(',')];
+    document.getElementById("testApiBtn").addEventListener("click", fetchRows);
+    document.getElementById("refreshBtn").addEventListener("click", fetchRows);
+    document.getElementById("searchInput").addEventListener("input", renderAll);
+    document.getElementById("editionFilter").addEventListener("change", renderAll);
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const csvLines = [HEADERS.map(h => `"${h.replace(/"/g, '""')}"`).join(",")];
       rows.forEach(r => {
-        csvLines.push(HEADERS.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','));
+        csvLines.push(HEADERS.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
       });
-      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = 'Data_Naskah.csv';
+      a.download = "Data_Naskah.csv";
       a.click();
     });
 
-    document.getElementById('testApiBtn').addEventListener('click', async () => {
-      const res = await fetch('?api=1&action=list', { cache: 'no-store' });
-      const txt = await res.text();
-      document.getElementById('apiLog').textContent = txt;
-    });
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         const v = btn.dataset.view;
-        ['dashboard', 'table', 'sync'].forEach(id => {
-          document.getElementById('view-' + id).style.display = (id === v) ? '' : 'none';
+        ["dashboard", "table", "sync"].forEach(id => {
+          document.getElementById("view-" + id).style.display = (id === v) ? "" : "none";
         });
       });
     });
 
+    initUi();
     fetchRows();
   </script>
 </body>
