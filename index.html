@@ -1,389 +1,1913 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JurnalManager — Production</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script>
-    tailwind.config = { theme: { extend: {
-      fontFamily: { sans: ['Inter', 'sans-serif'] },
-      colors: { brand: { 50:'#eff6ff',100:'#dbeafe',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',900:'#1e3a8a' } }
-    }}};
-  </script>
-  <style>
-    .custom-scrollbar::-webkit-scrollbar{height:7px;width:7px}
-    .custom-scrollbar::-webkit-scrollbar-track{background:#f1f5f9}
-    .custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
-    dialog::backdrop{background:rgba(15,23,42,.60);backdrop-filter:blur(3px)}
-    dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
-    dialog[open]{display:flex}
-    #tableHead th,#rowsBody td{padding:12px 14px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-    #tableHead th{background:#f1f5f9;color:#475569;font-size:10px;letter-spacing:.06em;position:sticky;top:0;z-index:1}
-    #rowsBody td{font-size:12px;color:#334155}
-    .nav-btn.active{background:#2563eb;color:white}
-    .nav-btn.active:hover{background:#1d4ed8}
-    @media(max-width:640px){#formFields{grid-template-columns:1fr}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JurnalManager — Sistem Manajerial Pengelolaan Jurnal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Konsistensi global seluruh kontrol formulir di semua halaman */
+        input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        textarea,
+        select {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            color-scheme: light;
+            border-color: #cbd5e1;
+            -webkit-text-fill-color: #334155 !important;
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1;
+            -webkit-text-fill-color: #94a3b8 !important;
+        }
+        input:focus, textarea:focus, select:focus {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            -webkit-text-fill-color: #334155 !important;
+            border-color: #3b82f6 !important;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+        }
+        input:disabled, textarea:disabled, select:disabled {
+            background-color: #f1f5f9 !important;
+            color: #64748b !important;
+            -webkit-text-fill-color: #64748b !important;
+            cursor: not-allowed;
+        }
+        /* Paksa warna terang pada autofill Chrome agar teks tetap terbaca */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        textarea:-webkit-autofill,
+        select:-webkit-autofill {
+            -webkit-text-fill-color: #334155 !important;
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            box-shadow: 0 0 0 1000px #ffffff inset !important;
+            transition: background-color 9999s ease-out 0s;
+        }
+
+        /* Konsistensi tambahan pada modal naskah dan LoA */
+        #naskahModal input:not([type="hidden"]):not([type="file"]),
+        #naskahModal textarea,
+        #naskahModal select,
+        #loaModal input:not([type="hidden"]):not([type="file"]),
+        #loaModal textarea,
+        #loaModal select {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            color-scheme: light;
+            border-color: #cbd5e1;
+        }
+        #naskahModal input::placeholder,
+        #naskahModal textarea::placeholder,
+        #loaModal input::placeholder,
+        #loaModal textarea::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1;
+        }
+        #naskahModal input:focus,
+        #naskahModal textarea:focus,
+        #naskahModal select:focus,
+        #loaModal input:focus,
+        #loaModal textarea:focus,
+        #loaModal select:focus {
+            background-color: #ffffff !important;
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+        }
+        #naskahModal input:disabled,
+        #naskahModal textarea:disabled,
+        #naskahModal select:disabled,
+        #loaModal input:disabled,
+        #loaModal textarea:disabled,
+        #loaModal select:disabled {
+            background-color: #f1f5f9 !important;
+            color: #64748b !important;
+            cursor: not-allowed;
+        }
+
+        #scriptUrlInput {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            -webkit-text-fill-color: #334155 !important;
+            color-scheme: light;
+        }
+        #scriptUrlInput::placeholder { color: #94a3b8 !important; opacity: 1; }
+
+        /* Custom scrollbar lembut */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 7px;
+            width: 7px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animasi Toast & Accordion */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.25s ease-out forwards;
+        }
+        @keyframes expandDown {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .accordion-open {
+            animation: expandDown 0.2s ease-out forwards;
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
-  <div class="flex min-h-screen h-screen overflow-hidden">
-    <aside class="w-64 shrink-0 bg-slate-900 text-slate-300 flex flex-col">
-      <div class="h-16 flex items-center gap-3 px-5 bg-slate-950 border-b border-slate-800">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
-          <i class="fa-solid fa-book-open-reader text-base"></i>
-        </div>
-        <div>
-          <h1 class="text-white font-bold text-sm leading-tight tracking-tight">JurnalManager</h1>
-          <p class="text-[11px] text-slate-400">21 Kolom • Production</p>
-        </div>
-      </div>
-      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
-        <button class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-view="dashboard">
-          <i class="fa-solid fa-chart-pie w-4 text-center"></i><span>Dashboard</span>
-        </button>
-        <button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-view="table">
-          <i class="fa-solid fa-table-list w-4 text-center"></i><span>Data Naskah (21 Kolom)</span>
-        </button>
-        <button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white" data-view="sync">
-          <i class="fa-solid fa-code w-4 text-center"></i><span>Koneksi &amp; Log</span>
-        </button>
-      </nav>
-      <div class="p-4 border-t border-slate-800 bg-slate-950/60">
-        <div class="flex items-center gap-2 mb-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span class="text-xs font-semibold text-slate-200">Status Sinkronisasi</span>
-        </div>
-        <p id="syncStatus" class="text-[11px] text-slate-400 leading-relaxed">Memuat data dari Sheets...</p>
-      </div>
-    </aside>
 
-    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-      <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-10">
-        <div>
-          <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Dashboard</h2>
-          <p class="text-xs text-slate-500 hidden sm:block">Manajemen jurnal modern — pengelolaan 21 kolom data naskah</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <div class="relative flex-1 sm:w-56">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="searchInput" placeholder="Cari ID, Author, Judul..." class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
-          </div>
-          <select id="editionFilter" class="py-1.5 px-3 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="">Semua Edisi</option>
-          </select>
-          <button id="refreshBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
-            <i class="fa-solid fa-rotate"></i><span class="hidden md:inline">Refresh</span>
-          </button>
-          <button id="exportCsvBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors">
-            <i class="fa-solid fa-file-excel"></i><span class="hidden md:inline">CSV</span>
-          </button>
-          <button id="addBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
-            <i class="fa-solid fa-plus"></i><span>Tambah Naskah</span>
-          </button>
-        </div>
-      </header>
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
-        <section id="view-dashboard" class="space-y-6">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500"><span>Total Naskah</span><i class="fa-solid fa-file-lines text-brand-600"></i></div>
-              <div class="text-3xl font-bold text-slate-900 mt-2" id="statTotal">0</div>
-              <p class="text-[11px] text-slate-400 mt-1">Seluruh data naskah</p>
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 lg:static lg:inset-0">
+            <!-- Brand Header -->
+            <div class="h-16 flex items-center gap-3 px-5 bg-slate-950 border-b border-slate-800">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
+                    <i class="fa-solid fa-book-open-reader text-base"></i>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-sm leading-tight tracking-tight">JurnalManager</h1>
+                    <p class="text-[11px] text-slate-400">Manajemen Jurnal • 21 Kolom</p>
+                </div>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500"><span>LOA Terkirim</span><i class="fa-solid fa-paper-plane text-blue-600"></i></div>
-              <div class="text-3xl font-bold text-slate-900 mt-2" id="statLoa">0</div>
-              <p class="text-[11px] text-slate-400 mt-1">Naskah dengan LOA terkirim</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500"><span>Sudah Bayar</span><i class="fa-solid fa-wallet text-emerald-600"></i></div>
-              <div class="text-3xl font-bold text-slate-900 mt-2" id="statPaid">0</div>
-              <p class="text-[11px] text-slate-400 mt-1">Pembayaran terkonfirmasi</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500"><span>Sudah Publish</span><i class="fa-solid fa-book-open text-violet-600"></i></div>
-              <div class="text-3xl font-bold text-slate-900 mt-2" id="statPub">0</div>
-              <p class="text-[11px] text-slate-400 mt-1">Artikel telah dipublikasikan</p>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <div><h3 class="text-base font-bold text-slate-900">Ringkasan Pengelolaan Naskah</h3><p class="text-xs text-slate-500 mt-1">Pantau statistik dan kelola data dari menu Data Naskah.</p></div>
-              <button class="text-xs font-semibold text-brand-600 hover:text-brand-700" onclick="document.querySelector('[data-view=table]').click()">Lihat Data <i class="fa-solid fa-arrow-right ml-1"></i></button>
-            </div>
-            <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4"><div class="text-xs text-slate-500 mb-1">Status sistem</div><div class="font-semibold text-slate-800">Google Sheets &amp; Apps Script</div><p class="text-xs text-slate-500 mt-1">Data dimuat dari URL Web App yang tersimpan pada browser ini.</p></div>
-              <div class="rounded-xl bg-blue-50 border border-blue-100 p-4"><div class="text-xs text-blue-700 mb-1">Pengelolaan data</div><div class="font-semibold text-slate-800">21 kolom naskah</div><p class="text-xs text-slate-600 mt-1">Tambah, edit, cari, filter edisi, ekspor CSV, dan simpan bukti pembayaran.</p></div>
-            </div>
-          </div>
-        </section>
 
-        <section id="view-table" class="space-y-4" style="display:none;">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
-              <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600"><i class="fa-solid fa-layer-group text-brand-600"></i><span>Data naskah dari Google Sheets. Gunakan pencarian atau filter edisi di bagian atas.</span></div>
-              <span class="text-xs font-semibold text-slate-500">21 Kolom</span>
+            <!-- Menu Navigasi -->
+            <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-brand-600 text-white">
+                    <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+                    <span>Dashboard & Edisi</span>
+                </button>
+                <button onclick="switchTab('naskah')" id="nav-naskah" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-table-list w-4 text-center"></i>
+                    <span>Data Naskah (21 Kolom)</span>
+                </button>
+                <button onclick="switchTab('drive')" id="nav-drive" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                    <i class="fa-brands fa-google-drive w-4 text-center"></i>
+                    <span>Folder Google Drive</span>
+                </button>
+                <button onclick="switchTab('integrasi')" id="nav-integrasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-code w-4 text-center"></i>
+                    <span>Integrasi & Code.gs</span>
+                </button>
+            </nav>
+
+            <!-- Status Sinkronisasi -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="syncStatusText" class="text-xs font-semibold text-slate-200">Menunggu koneksi Sheets</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Data ditampilkan dari Google Sheets melalui Web App Apps Script.
+                </p>
             </div>
-            <div class="overflow-x-auto custom-scrollbar">
-              <table class="w-full text-left border-collapse min-w-max">
-                <thead class="bg-slate-100/90 text-slate-600 text-[11px] uppercase tracking-wider font-semibold border-b border-slate-200"><tr id="tableHead"></tr></thead>
-                <tbody id="rowsBody" class="divide-y divide-slate-200 text-sm bg-white"></tbody>
-              </table>
-            </div>
-            <div id="emptyState" style="display:none;" class="p-8 text-center text-sm text-slate-500"><i class="fa-regular fa-folder-open text-2xl mb-2 block text-slate-300"></i>Belum ada data di Google Sheets.</div>
-          </div>
-        </section>
+        </aside>
 
-        <section id="view-sync" class="space-y-5" style="display:none;">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i class="fa-solid fa-link"></i></div><div><h3 class="text-base font-bold text-slate-900">Koneksi Google Apps Script</h3><p class="text-xs text-slate-500">Atur URL Web App dan uji koneksi ke Google Sheets.</p></div></div>
-            <p class="text-xs text-slate-500 mb-4">URL default sudah ditanam di file ini. Ubah di bawah hanya jika kamu pindah deployment.</p>
-            <div class="flex flex-col sm:flex-row gap-2.5">
-              <input id="scriptUrlInput" class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="https://script.google.com/macros/s/.../exec">
-              <button id="saveUrlBtn" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition-colors"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan URL</button>
-              <button id="testApiBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"><i class="fa-solid fa-plug mr-1"></i>Uji doGet</button>
-            </div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="text-base font-bold text-slate-900 mb-1">Log API</h3>
-            <p class="text-xs text-slate-500 mb-3">Respons terakhir dari Google Apps Script atau pesan kesalahan koneksi.</p>
-            <pre id="apiLog" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-auto custom-scrollbar leading-relaxed font-mono min-h-24"></pre>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Top Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Dashboard & Edisi</h2>
+                        <p class="text-xs text-slate-500 hidden sm:block">Manajemen jurnal modern — 21 kolom tampil rapi dalam 1 layar tanpa geser samping</p>
+                    </div>
+                </div>
 
-  <dialog id="naskahDialog">
-    <div class="bg-white rounded-2xl shadow-2xl w-[min(900px,95vw)] overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <div><h3 class="text-base font-bold">Input / Update Naskah</h3><p class="text-[11px] text-slate-400">Lengkapi data naskah untuk disimpan ke Google Sheets.</p></div>
-        <button type="button" id="cancelBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form id="naskahForm" class="flex-1 overflow-y-auto p-6 custom-scrollbar">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="formFields"></div>
-        <div class="pt-4 mt-5 border-t border-slate-200 flex items-center justify-end gap-2">
-          <button class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200" type="button" id="cancelBtnBottom">Batal</button>
-          <button class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-sm" type="submit" id="saveBtn"><i class="fa-solid fa-floppy-disk mr-1"></i>Simpan ke Sheets</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
+                <!-- Header Actions -->
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Cari ID, Author, Judul..." class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
 
-  <script>
+                    <select id="editionFilter" onchange="applyFilters()" class="py-1.5 px-3 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="ALL">Semua Edisi</option>
+                    </select>
 
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGUtAdou2u-VjWeYiif02jiOKJupn8-Yc9BDTV3o7lKXsQs95qCUpLC-zLmIVfl6-3cA/exec";
-    const URL_STORAGE_KEY = "jurnal_manager_script_url";
+                    <button onclick="loadData()" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition-colors" title="Refresh Google Sheets">
+                        <i class="fa-solid fa-rotate"></i><span class="hidden md:inline">Refresh</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors" title="Export CSV / Excel">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span class="hidden md:inline">CSV</span>
+                    </button>
 
-    const HEADERS = [
-      "Terbit", "No", "ID", "Author", "Email Corresponding Author", "Afiliasi",
-      "Judul", "Desk Review", "Submit Revisi", "Editor", "Reviewer A", "Reviewer B",
-      "LOA", "Copyediting", "PUBLISH", "Halaman", "Urutan Publish",
-      "SUDAH BAYAR", "KODE VA", "JALUR", "BUKTI BAYAR"
+                    <button onclick="openModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Naskah</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+
+                <!-- TAB 1: DASHBOARD & EDISI -->
+                <section id="tab-dashboard" class="space-y-6">
+                    <!-- 4 Kartu Statistik Utama -->
+                    <div id="statCardsContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Kartu Edisi Bulan Terbitan -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Edisi Bulan Terbitan</h3>
+                                <p class="text-xs text-slate-500">Klik salah satu kartu edisi untuk langsung memfilter Data Naskah pada edisi tersebut.</p>
+                            </div>
+                            <button onclick="switchTab('drive')" class="text-xs font-medium text-brand-600 hover:underline flex items-center gap-1">
+                                <i class="fa-brands fa-google-drive"></i> Buka Folder Drive
+                            </button>
+                        </div>
+                        <div id="editionCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Cepat Naskah -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-base font-bold text-slate-900">Aktivitas Naskah Terkini</h3>
+                            <button onclick="switchTab('naskah')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1.5">
+                                Lihat Semua (21 Kolom Fit 1 Layar) <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="divide-y divide-slate-100" id="recentListContainer">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: DATA NASKAH (21 KOLOM — FIT 1 LAYAR / ZERO HORIZONTAL SCROLL) -->
+                <section id="tab-naskah" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- Toolbar Info -->
+                        <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+                                <i class="fa-solid fa-layer-group text-brand-600"></i>
+                                <span>Menampilkan <strong id="totalFilteredCount" class="text-slate-900">0</strong> naskah. Klik baris atau tombol <b>21 Kolom</b> untuk membuka detail lengkap ke bawah (tanpa geser samping).</span>
+                            </div>
+                            <button onclick="resetFilters()" class="text-xs font-medium text-slate-600 hover:text-brand-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                            </button>
+                        </div>
+
+                        <!-- Tabel 5 Kolom Ringkas (Master-Detail Accordion) -->
+                        <div class="w-full">
+                            <table class="w-full text-left border-collapse table-fixed sm:table-auto">
+                                <thead class="bg-slate-100/90 text-slate-600 text-[11px] uppercase tracking-wider font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 w-[130px] sm:w-36">ID & Terbit</th>
+                                        <th class="px-4 py-3">Judul & Author</th>
+                                        <th class="px-4 py-3 hidden md:table-cell w-64">Alur Editorial</th>
+                                        <th class="px-4 py-3 hidden sm:table-cell w-32">Pembayaran</th>
+                                        <th class="px-4 py-3 w-36 sm:w-44 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compactTableBody" class="divide-y divide-slate-200 text-sm bg-white">
+                                    <!-- Rendered via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: FOLDER GOOGLE DRIVE (VISUAL FILE EXPLORER) -->
+                <section id="tab-drive" class="hidden space-y-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <!-- Breadcrumb -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5">
+                            <div class="flex flex-wrap items-center gap-1.5 text-sm">
+                                <button onclick="setDrivePath(null, null)" class="flex items-center gap-1.5 font-semibold text-brand-600 hover:underline">
+                                    <i class="fa-brands fa-google-drive text-base"></i>
+                                    <span>Jurnal</span>
+                                </button>
+                                <span id="driveSep1" class="hidden text-slate-400"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                                <button id="driveCrumbEdition" onclick="setDrivePath(currentDriveEdition, null)" class="hidden font-semibold text-slate-700 hover:text-brand-600 hover:underline"></button>
+                                <span id="driveSep2" class="hidden text-slate-400"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                                <span id="driveCrumbSub" class="hidden font-semibold text-slate-900"></span>
+                            </div>
+                            <span class="text-xs px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-medium flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-tree"></i> Jurnal &rarr; [YYYY-MM] &rarr; LoA / Bukti Bayar
+                            </span>
+                        </div>
+
+                        <!-- Level 1: Folder Edisi [YYYY-MM] -->
+                        <div id="driveLevel1" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <!-- Rendered via JS -->
+                        </div>
+
+                        <!-- Level 2: Subfolder LoA & Bukti Bayar -->
+                        <div id="driveLevel2" class="hidden space-y-4">
+                            <button onclick="setDrivePath(null, null)" class="text-xs font-medium text-slate-600 hover:text-brand-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Edisi
+                            </button>
+                            <div id="driveSubfoldersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Level 3: Daftar File di Dalam Subfolder -->
+                        <div id="driveLevel3" class="hidden space-y-4">
+                            <button onclick="setDrivePath(currentDriveEdition, null)" class="text-xs font-medium text-slate-600 hover:text-brand-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-left"></i> Kembali ke Folder Edisi
+                            </button>
+                            <div id="driveFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: INTEGRASI & CODE.GS -->
+                <section id="tab-integrasi" class="hidden space-y-5">
+                    <!-- Koneksi URL Web App -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Hubungkan URL Web App Google Apps Script</h3>
+                        <p class="text-xs text-slate-500 mb-4">Tempelkan URL hasil deploy Web App dari Google Apps Script Anda untuk mengaktifkan penyimpanan otomatis ke Google Drive, Google Sheets, dan pengiriman email LoA melalui Gmail.</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button onclick="saveScriptUrl()" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-link"></i> Simpan Koneksi
+                            </button>
+                            <button onclick="clearScriptUrl()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors">
+                                Putuskan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kode Code.gs Siap Salin -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Kode Google Apps Script (`Code.gs`)</h3>
+                                <p class="text-xs text-slate-500">Mendukung <code>doPost</code>, buat folder otomatis <b>Jurnal &rarr; [YYYY-MM] &rarr; LoA / Bukti Bayar</b>, simpan ke Sheets, dan kirim Gmail + lampiran PDF LoA.</p>
+                            </div>
+                            <button onclick="copyAppsScriptCode()" class="px-3.5 py-2 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-xl hover:bg-brand-100 flex items-center gap-1.5 transition-colors">
+                                <i class="fa-regular fa-copy"></i> Salin Kode Code.gs
+                            </button>
+                        </div>
+
+                        <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <li>Buka <strong>Google Sheets</strong> baru, klik menu <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                            <li>Hapus seluruh isi editor, lalu <strong>paste</strong> kode <code>Code.gs</code> di bawah ini.</li>
+                            <li>Klik <strong>Deploy &rarr; New deployment</strong>, pilih tipe <strong>Web app</strong>.</li>
+                            <li>Pada <em>Who has access</em> pilih <strong>Anyone</strong>, lalu klik Deploy & berikan izin Drive/Gmail.</li>
+                            <li>Salin URL Web App yang muncul dan tempelkan pada kolom di atas.</li>
+                        </ol>
+
+                        <pre id="appsScriptCodeBlock" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto custom-scrollbar leading-relaxed font-mono"><code>// =========================================================================
+// Code.gs — Sistem Manajerial Pengelolaan Jurnal
+// Fitur: Folder Otomatis (Jurnal -> [YYYY-MM] -> LoA / Bukti Bayar)
+//        Simpan 21 Kolom ke Sheets + Kirim Gmail & Lampiran PDF LoA
+// =========================================================================
+
+const SHEET_NAME = "Data_Naskah";
+const ROOT_FOLDER_NAME = "Jurnal";
+
+const HEADERS = [
+  "Terbit", "No", "ID", "Author", "Email Corresponding Author", "Afiliasi",
+  "Judul", "Desk Review", "Submit Revisi", "Editor", "Reviewer A", "Reviewer B",
+  "LOA", "Copyediting", "PUBLISH", "Halaman", "Urutan Publish",
+  "SUDAH BAYAR", "KODE VA", "JALUR", "BUKTI BAYAR"
+];
+
+function getOrCreateFolder(parentFolder, folderName) {
+  const folders = parentFolder.getFoldersByName(folderName);
+  return folders.hasNext() ? folders.next() : parentFolder.createFolder(folderName);
+}
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+
+    // 1. Aksi Kirim LoA Otomatis (Simpan PDF ke Drive + Kirim Gmail)
+    if (payload.action === "sendLoA") {
+      return handleSendLoA(payload);
+    }
+
+    // 2. Aksi Simpan / Update Data Naskah (21 Kolom)
+    const data = payload.data || {};
+    const edisi = data.terbit || "Tanpa_Edisi";
+    const rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+    const edisiFolder = getOrCreateFolder(rootFolder, edisi);
+
+    let buktiBayarLink = data.buktiBayar || "";
+    if (payload.fileBase64 && payload.fileName) {
+      const buktiFolder = getOrCreateFolder(edisiFolder, "Bukti Bayar");
+      const decoded = Utilities.base64Decode(payload.fileBase64);
+      const blob = Utilities.newBlob(decoded, payload.fileType || "application/octet-stream", data.id + "_" + payload.fileName);
+      const savedFile = buktiFolder.createFile(blob);
+      savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      buktiBayarLink = savedFile.getUrl();
+    }
+
+    const sheet = getOrCreateSheet();
+    const rowValues = [
+      data.terbit, data.no, data.id, data.author, data.email, data.afiliasi,
+      data.judul, data.deskReview, data.submitRevisi, data.editor, data.reviewerA, data.reviewerB,
+      data.loa, data.copyediting, data.publish, data.halaman, data.urutanPublish,
+      data.sudahBayar, data.kodeVa, data.jalur, buktiBayarLink
     ];
 
-    let rows = [];
-
-    function getScriptUrl() {
-      return (localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_SCRIPT_URL).trim();
-    }
-
-    function setStatus(msg, color = "#22c55e") {
-      const el = document.getElementById("syncStatus");
-      el.textContent = msg;
-      el.style.borderLeftColor = color;
-    }
-
-    function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function initUi() {
-      document.getElementById("tableHead").innerHTML =
-        HEADERS.map(h => `<th>${escapeHtml(h)}</th>`).join("") + "<th>Aksi</th>";
-
-      const fieldsHtml = HEADERS
-        .filter(h => h !== "BUKTI BAYAR")
-        .map(h => `<label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-600">${escapeHtml(h)}<input name="${escapeHtml(h)}" class="w-full px-3 py-2 text-sm font-normal border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></label>`)
-        .join("") + `<label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-600">Bukti Bayar (PDF/Gambar)<input type="file" id="buktiFile" accept=".pdf,image/*" class="w-full px-3 py-2 text-xs font-normal border border-slate-300 rounded-xl bg-white"></label>`;
-      document.getElementById("formFields").innerHTML = fieldsHtml;
-
-      document.getElementById("scriptUrlInput").value = getScriptUrl();
-    }
-
-    async function fetchRows() {
-      const url = getScriptUrl();
-      setStatus("Sinkronisasi ke Sheets...", "#f59e0b");
-      try {
-        const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}action=list`, { cache: "no-store" });
-        const json = await res.json();
-        rows = Array.isArray(json.rows) ? json.rows : [];
-        document.getElementById("apiLog").textContent = JSON.stringify(json, null, 2);
-        renderAll();
-        setStatus(`Terhubung • ${rows.length} baris`, "#22c55e");
-      } catch (err) {
-        rows = [];
-        renderAll();
-        document.getElementById("apiLog").textContent = "Error doGet: " + err.message;
-        setStatus("Gagal memuat Sheets", "#ef4444");
+    const values = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+    for (let i = 1; i &lt; values.length; i++) {
+      if (values[i][2] === data.id) {
+        rowIndex = i + 1;
+        break;
       }
     }
 
-    function renderAll() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const ed = document.getElementById("editionFilter").value;
-
-      const editions = [...new Set(rows.map(r => r.Terbit).filter(Boolean))].sort();
-      const sel = document.getElementById("editionFilter");
-      const prev = sel.value;
-      sel.innerHTML = '<option value="">Semua Edisi</option>' +
-        editions.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
-      sel.value = prev;
-
-      const filtered = rows.filter(r => {
-        const matchEd = !ed || String(r.Terbit || "") === ed;
-        const matchQ = !q || JSON.stringify(r).toLowerCase().includes(q);
-        return matchEd && matchQ;
-      });
-
-      document.getElementById("statTotal").textContent = rows.length;
-      document.getElementById("statLoa").textContent = rows.filter(r => String(r.LOA || "").includes("Terkirim")).length;
-      document.getElementById("statPaid").textContent = rows.filter(r => String(r["SUDAH BAYAR"] || "").toLowerCase() === "ya").length;
-      document.getElementById("statPub").textContent = rows.filter(r => String(r.PUBLISH || "").toLowerCase() === "ya").length;
-
-      const tbody = document.getElementById("rowsBody");
-      const empty = document.getElementById("emptyState");
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = "";
-        empty.style.display = "block";
-        return;
-      }
-
-      empty.style.display = "none";
-      tbody.innerHTML = filtered.map(r => {
-        const tds = HEADERS.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("");
-        const id = encodeURIComponent(r.ID ?? "");
-        return `<tr>${tds}<td><button class="px-3 py-1.5 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-lg hover:bg-brand-100" onclick="editRow('${id}')">Edit</button></td></tr>`;
-      }).join("");
+    if (rowIndex > 0) {
+      sheet.getRange(rowIndex, 1, 1, HEADERS.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
     }
 
-    window.editRow = function(encodedId) {
-      const id = decodeURIComponent(encodedId);
-      const item = rows.find(r => String(r.ID) === String(id)) || {};
-      const form = document.getElementById("naskahForm");
-      HEADERS.forEach(h => {
-        if (form.elements[h]) form.elements[h].value = item[h] ?? "";
-      });
-      document.getElementById("naskahDialog").showModal();
-    };
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "success",
+      message: "Data naskah tersimpan di folder " + ROOT_FOLDER_NAME + "/" + edisi,
+      buktiBayarUrl: buktiBayarLink
+    })).setMimeType(ContentService.MimeType.JSON);
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function handleSendLoA(payload) {
+  const edisi = payload.terbit || "Tanpa_Edisi";
+  const rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+  const edisiFolder = getOrCreateFolder(rootFolder, edisi);
+  const loaFolder = getOrCreateFolder(edisiFolder, "LoA");
+
+  // Simpan file PDF LoA ke folder Google Drive: Jurnal / [YYYY-MM] / LoA
+  const decoded = Utilities.base64Decode(payload.fileBase64);
+  const blob = Utilities.newBlob(decoded, payload.mimeType || "application/pdf", payload.fileName);
+  const savedFile = loaFolder.createFile(blob);
+  savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  // Kirim Email otomatis via Gmail dengan lampiran PDF
+  GmailApp.sendEmail(payload.email, payload.subject, payload.body, {
+    attachments: [blob],
+    name: "Redaksi Jurnal"
+  });
+
+  // Update kolom LOA (kolom ke-13) di Google Sheets
+  const sheet = getOrCreateSheet();
+  const values = sheet.getDataRange().getValues();
+  const tgl = Utilities.formatDate(new Date(), "Asia/Jakarta", "dd/MM/yyyy");
+  for (let i = 1; i &lt; values.length; i++) {
+    if (values[i][2] === payload.id) {
+      sheet.getRange(i + 1, 13).setValue("Terkirim (" + tgl + ")");
+      break;
     }
+  }
 
-    document.getElementById("addBtn").addEventListener("click", () => {
-      document.getElementById("naskahForm").reset();
-      document.getElementById("naskahDialog").showModal();
-    });
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "success",
+    message: "LoA berhasil dikirim ke " + payload.email,
+    fileUrl: savedFile.getUrl()
+  })).setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+                    </div>
+                </section>
 
-    document.getElementById("cancelBtn").addEventListener("click", () => {
-      document.getElementById("naskahDialog").close();
-    });
+            </main>
+        </div>
+    </div>
 
-    document.getElementById("naskahForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const data = {};
-      HEADERS.forEach(h => {
-        if (form.elements[h]) data[h] = form.elements[h].value.trim();
-      });
+    <!-- MODAL KIRIM LoA OTOMATIS -->
+    <div id="loaModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold leading-tight">Kirim LoA Otomatis ke Author</h3>
+                        <p id="loaSubtitle" class="text-[11px] text-slate-400">Menyimpan PDF ke Google Drive edisi & mengirim Gmail</p>
+                    </div>
+                </div>
+                <button onclick="closeLoaModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
 
-      const fileInput = document.getElementById("buktiFile");
-      let buktiPayload = null;
-      if (fileInput.files && fileInput.files[0]) {
-        const f = fileInput.files[0];
-        buktiPayload = { name: f.name, mimeType: f.type, base64: await fileToBase64(f) };
-      }
+            <!-- Form -->
+            <form id="loaForm" onsubmit="submitLoA(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar text-sm">
+                <input type="hidden" id="loaNaskahId">
 
-      setStatus("Menyimpan ke Sheets & Drive...", "#f59e0b");
-      try {
-        await fetch(getScriptUrl(), {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "upsert_naskah", data, buktiBayar: buktiPayload })
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Corresponding Author *</label>
+                    <input type="email" id="loaEmail" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Subjek Email *</label>
+                    <input type="text" id="loaSubject" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Narasi / Isi Email (Dapat Diedit) *</label>
+                    <textarea id="loaBody" rows="6" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 leading-relaxed text-xs sm:text-sm"></textarea>
+                </div>
+
+                <!-- Drag & Drop Upload PDF LoA -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">File PDF LoA *</label>
+                    <div id="dropZone" onclick="document.getElementById('loaFileInput').click()" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 hover:bg-brand-50/40 rounded-xl p-4 text-center transition-all">
+                        <input type="file" id="loaFileInput" accept="application/pdf" class="hidden" onchange="handleLoaFileSelect(this.files[0])">
+                        <div id="dropZonePlaceholder">
+                            <i class="fa-solid fa-file-pdf text-2xl text-rose-500 mb-1.5"></i>
+                            <p class="text-xs font-medium text-slate-700">Klik atau seret (drag & drop) file PDF LoA ke sini</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Otomatis disimpan ke folder <b>Jurnal / [Edisi] / LoA</b></p>
+                        </div>
+                        <div id="dropZoneSelected" class="hidden flex items-center justify-between bg-white border border-emerald-200 rounded-lg px-3 py-2 text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i class="fa-solid fa-file-pdf text-rose-500 text-lg shrink-0"></i>
+                                <div class="min-w-0">
+                                    <p id="selectedFileName" class="text-xs font-semibold text-slate-800 truncate"></p>
+                                    <p id="selectedFileSize" class="text-[11px] text-slate-500"></p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] text-emerald-600 font-semibold shrink-0 ml-2"><i class="fa-solid fa-check-circle"></i> Siap</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeLoaModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+                    <button type="submit" id="btnSubmitLoA" class="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-sm flex items-center gap-2 transition-colors">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kirim LoA Sekarang</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT NASKAH (BERTAB) -->
+    <div id="naskahModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="modalTitle" class="text-base font-bold">Tambah Naskah Baru</h3>
+                    <p class="text-[11px] text-slate-400">Lengkapi 21 kolom data naskah melalui 4 tab yang rapi.</p>
+                </div>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Form Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-1 overflow-x-auto">
+                <button type="button" onclick="switchModalTab(1)" id="mtab-1" class="mtab-btn px-4 py-2 text-xs font-semibold border-b-2 border-brand-600 text-brand-700 whitespace-nowrap">1. Info Dasar</button>
+                <button type="button" onclick="switchModalTab(2)" id="mtab-2" class="mtab-btn px-4 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">2. Editorial & Review</button>
+                <button type="button" onclick="switchModalTab(3)" id="mtab-3" class="mtab-btn px-4 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">3. Publikasi</button>
+                <button type="button" onclick="switchModalTab(4)" id="mtab-4" class="mtab-btn px-4 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">4. Pembayaran</button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="naskahForm" onsubmit="saveNaskah(event)" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar text-sm">
+                <input type="hidden" id="editIndex" value="-1">
+
+                <!-- Tab 1: Info Dasar -->
+                <div id="mpanel-1" class="mpanel grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Terbit (Format YYYY-MM) *</label>
+                        <input type="text" id="f_terbit" required placeholder="Contoh: 2027-01" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">No</label>
+                            <input type="number" id="f_no" placeholder="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ID Naskah *</label>
+                            <input type="text" id="f_id" required placeholder="JRN-2027-001" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Author *</label>
+                        <input type="text" id="f_author" required placeholder="Nama Lengkap Penulis" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Corresponding Author *</label>
+                        <input type="email" id="f_email" required placeholder="penulis@kampus.ac.id" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Afiliasi</label>
+                        <input type="text" id="f_afiliasi" placeholder="Nama Universitas / Institusi" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Naskah *</label>
+                        <textarea id="f_judul" required rows="3" placeholder="Masukkan judul lengkap artikel..." class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Editorial & Review -->
+                <div id="mpanel-2" class="mpanel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Desk Review</label>
+                        <select id="f_deskReview" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Lolos">Lolos</option>
+                            <option value="Revisi">Revisi</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Submit Revisi (Kalender)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="f_submitRevisi" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <button type="button" onclick="clearSubmitRevisi()" class="px-3 py-2 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors shrink-0" title="Hapus Tanggal">
+                                <i class="fa-solid fa-xmark mr-1"></i>Hapus
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">Editor</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleManagePanel('editor')" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                                    <i class="fa-solid fa-plus-minus"></i> Kelola Daftar Editor
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="f_editor" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <!-- Diisi oleh JS dari daftar master Editor -->
+                            </select>
+                            <button type="button" onclick="document.getElementById('f_editor').value=''" class="px-3 py-2 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors shrink-0" title="Kosongkan pilihan Editor">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                        <!-- Panel Tambah/Hapus Master Editor -->
+                        <div id="manage-editor-panel" class="hidden mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                            <div class="flex gap-2">
+                                <input type="text" id="newEditorInput" placeholder="Tambah nama Editor baru..." class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('editor');}">
+                                <button type="button" onclick="addMasterItem('editor')" class="px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors shrink-0">
+                                    <i class="fa-solid fa-plus mr-1"></i>Tambah
+                                </button>
+                            </div>
+                            <div id="masterEditorList" class="flex flex-wrap gap-1.5">
+                                <!-- Diisi oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Reviewer A</label>
+                        <div class="flex items-center gap-2">
+                            <select id="f_reviewerA" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <!-- Diisi oleh JS dari daftar master Reviewer -->
+                            </select>
+                            <button type="button" onclick="document.getElementById('f_reviewerA').value=''" class="px-3 py-2 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors shrink-0" title="Kosongkan Reviewer A">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Reviewer B</label>
+                        <div class="flex items-center gap-2">
+                            <select id="f_reviewerB" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <!-- Diisi oleh JS dari daftar master Reviewer -->
+                            </select>
+                            <button type="button" onclick="document.getElementById('f_reviewerB').value=''" class="px-3 py-2 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors shrink-0" title="Kosongkan Reviewer B">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] text-slate-500">Daftar Reviewer A & B terhubung ke satu master list.</span>
+                            <button type="button" onclick="toggleManagePanel('reviewer')" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                                <i class="fa-solid fa-plus-minus"></i> Kelola Daftar Reviewer
+                            </button>
+                        </div>
+                        <!-- Panel Tambah/Hapus Master Reviewer -->
+                        <div id="manage-reviewer-panel" class="hidden mt-1 p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                            <div class="flex gap-2">
+                                <input type="text" id="newReviewerInput" placeholder="Tambah nama Reviewer baru..." class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('reviewer');}">
+                                <button type="button" onclick="addMasterItem('reviewer')" class="px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors shrink-0">
+                                    <i class="fa-solid fa-plus mr-1"></i>Tambah
+                                </button>
+                            </div>
+                            <div id="masterReviewerList" class="flex flex-wrap gap-1.5">
+                                <!-- Diisi oleh JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Publikasi -->
+                <div id="mpanel-3" class="mpanel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">LOA</label>
+                        <input type="text" id="f_loa" placeholder="Siap Kirim / Terkirim / Belum" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Copyediting</label>
+                        <select id="f_copyediting" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Belum">Belum</option>
+                            <option value="Proses">Proses</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">PUBLISH</label>
+                        <select id="f_publish" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Belum">Belum</option>
+                            <option value="Published">Published</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Halaman</label>
+                        <input type="text" id="f_halaman" placeholder="Contoh: 1-12" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Urutan Publish</label>
+                        <input type="number" id="f_urutanPublish" placeholder="1" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Tab 4: Pembayaran -->
+                <div id="mpanel-4" class="mpanel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">SUDAH BAYAR</label>
+                        <select id="f_sudahBayar" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Belum">Belum</option>
+                            <option value="Lunas">Lunas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">KODE VA</label>
+                        <input type="text" id="f_kodeVa" placeholder="Contoh: 880123456789" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">JALUR</label>
+                        <select id="f_jalur" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Reguler">Reguler</option>
+                            <option value="Fast Track">Fast Track</option>
+                            <option value="Undangan">Undangan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">BUKTI BAYAR (Link Drive)</label>
+                        <input type="text" id="f_buktiBayar" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                         <input type="file" id="f_buktiFile" accept=".pdf,image/*" class="mt-2 w-full text-xs text-slate-600">
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2 mt-4">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+                    <button type="submit" id="saveBtn" class="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Naskah
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA & INTEGRASI GOOGLE SHEETS
+        // =========================================================================
+        const STORAGE_KEY = 'jurnal_manager_v2_data';
+        const SCRIPT_URL_KEY = 'jurnal_manager_script_url';
+        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGUtAdou2u-VjWeYiif02jiOKJupn8-Yc9BDTV3o7lKXsQs95qCUpLC-zLmIVfl6-3cA/exec";
+        const EDITOR_LIST_KEY = 'jurnal_manager_v2_editors';
+        const REVIEWER_LIST_KEY = 'jurnal_manager_v2_reviewers';
+
+        const defaultEditors = [];
+        const defaultReviewers = [];
+
+        let masterEditors = [];
+        let masterReviewers = [];
+
+        const defaultData = [];
+
+        let jurnalData = [];
+        let expandedRowId = null;
+        let currentDriveEdition = null;
+        let currentDriveSub = null;
+        let selectedLoaFile = null;
+
+        async function loadData() {
+            loadMasterLists();
+            loadScriptUrlStatus();
+            const url = getScriptUrl();
+            if (!url) {
+                jurnalData = [];
+                updateEditionFilterOptions();
+                applyFilters();
+                setSyncState(false, 'URL Web App belum diatur');
+                return;
+            }
+            setSyncState(null, 'Mengambil data dari Google Sheets...');
+            try {
+                const response = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list', { cache: 'no-store' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const result = await response.json();
+                const sourceRows = Array.isArray(result.rows) ? result.rows : (Array.isArray(result.data) ? result.data : []);
+                jurnalData = sourceRows.map(mapApiRow);
+                updateEditionFilterOptions();
+                applyFilters();
+                setSyncState(true, `Terhubung • ${jurnalData.length} naskah`);
+                const log = document.getElementById('appsScriptCodeBlock');
+                if (log) log.dataset.lastSync = new Date().toLocaleString('id-ID');
+            } catch (error) {
+                jurnalData = [];
+                updateEditionFilterOptions();
+                applyFilters();
+                setSyncState(false, 'Gagal memuat Sheets: ' + error.message);
+                showToast('Data Google Sheets gagal dimuat. Periksa URL dan akses Web App.', 'error');
+            }
+        }
+
+        function getScriptUrl() {
+            return (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
+        }
+
+        function setSyncState(ok, message) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncStatusText');
+            if (!dot || !label) return;
+            dot.className = 'w-2.5 h-2.5 rounded-full ' + (ok === true ? 'bg-emerald-400' : ok === false ? 'bg-rose-400' : 'bg-amber-400');
+            label.textContent = message;
+        }
+
+        function mapApiRow(row) {
+            const pick = (...keys) => {
+                for (const key of keys) if (row[key] !== undefined && row[key] !== null) return String(row[key]);
+                return '';
+            };
+            return {
+                terbit: pick('Terbit','terbit'), no: pick('No','no'), id: pick('ID','id'),
+                author: pick('Author','author'), email: pick('Email Corresponding Author','email'),
+                afiliasi: pick('Afiliasi','afiliasi'), judul: pick('Judul','judul'),
+                deskReview: pick('Desk Review','deskReview'), submitRevisi: pick('Submit Revisi','submitRevisi'),
+                editor: pick('Editor','editor'), reviewerA: pick('Reviewer A','reviewerA'),
+                reviewerB: pick('Reviewer B','reviewerB'), loa: pick('LOA','loa'),
+                copyediting: pick('Copyediting','copyediting'), publish: pick('PUBLISH','publish'),
+                halaman: pick('Halaman','halaman'), urutanPublish: pick('Urutan Publish','urutanPublish'),
+                sudahBayar: pick('SUDAH BAYAR','sudahBayar'), kodeVa: pick('KODE VA','kodeVa'),
+                jalur: pick('JALUR','jalur'), buktiBayar: pick('BUKTI BAYAR','buktiBayar'),
+                loaFileUrl: pick('LOA URL','loaFileUrl')
+            };
+        }
+
+        function toApiRow(d) {
+            return {
+                // camelCase: contract used by the Code.gs shown in this page
+                terbit:d.terbit, no:d.no, id:d.id, author:d.author, email:d.email, afiliasi:d.afiliasi,
+                judul:d.judul, deskReview:d.deskReview, submitRevisi:d.submitRevisi, editor:d.editor,
+                reviewerA:d.reviewerA, reviewerB:d.reviewerB, loa:d.loa, copyediting:d.copyediting,
+                publish:d.publish, halaman:d.halaman, urutanPublish:d.urutanPublish,
+                sudahBayar:d.sudahBayar, kodeVa:d.kodeVa, jalur:d.jalur, buktiBayar:d.buktiBayar,
+                // Header names: compatibility with the existing production endpoint
+                'Terbit':d.terbit, 'No':d.no, 'ID':d.id, 'Author':d.author,
+                'Email Corresponding Author':d.email, 'Afiliasi':d.afiliasi, 'Judul':d.judul,
+                'Desk Review':d.deskReview, 'Submit Revisi':d.submitRevisi, 'Editor':d.editor,
+                'Reviewer A':d.reviewerA, 'Reviewer B':d.reviewerB, 'LOA':d.loa,
+                'Copyediting':d.copyediting, 'PUBLISH':d.publish, 'Halaman':d.halaman,
+                'Urutan Publish':d.urutanPublish, 'SUDAH BAYAR':d.sudahBayar,
+                'KODE VA':d.kodeVa, 'JALUR':d.jalur, 'BUKTI BAYAR':d.buktiBayar
+            };
+        }
+
+        async function postToAppsScript(payload) {
+            const response = await fetch(getScriptUrl(), {
+                method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(payload)
+            });
+            return response;
+        }
+
+        function loadMasterLists() {
+            try {
+                const savedEd = localStorage.getItem(EDITOR_LIST_KEY);
+                masterEditors = savedEd ? JSON.parse(savedEd) : [...defaultEditors];
+            } catch (e) {
+                masterEditors = [...defaultEditors];
+            }
+            try {
+                const savedRev = localStorage.getItem(REVIEWER_LIST_KEY);
+                masterReviewers = savedRev ? JSON.parse(savedRev) : [...defaultReviewers];
+            } catch (e) {
+                masterReviewers = [...defaultReviewers];
+            }
+        }
+
+        function saveMasterLists() {
+            localStorage.setItem(EDITOR_LIST_KEY, JSON.stringify(masterEditors));
+            localStorage.setItem(REVIEWER_LIST_KEY, JSON.stringify(masterReviewers));
+        }
+
+        function renderMasterDropdowns(selectedEditor = '', selectedRevA = '', selectedRevB = '') {
+            const edSelect = document.getElementById('f_editor');
+            const revASelect = document.getElementById('f_reviewerA');
+            const revBSelect = document.getElementById('f_reviewerB');
+
+            const buildOptions = (list, currentVal, placeholder) => {
+                const merged = [...list];
+                if (currentVal && currentVal !== '-' && currentVal !== 'Belum' && !merged.includes(currentVal)) {
+                    merged.push(currentVal);
+                }
+                return `<option value="">${placeholder}</option>` +
+                    merged.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+            };
+
+            edSelect.innerHTML = buildOptions(masterEditors, selectedEditor, '-- Pilih Editor --');
+            edSelect.value = (selectedEditor && selectedEditor !== '-') ? selectedEditor : '';
+
+            revASelect.innerHTML = buildOptions(masterReviewers, selectedRevA, '-- Pilih Reviewer A --');
+            revASelect.value = (selectedRevA && selectedRevA !== '-' && selectedRevA !== 'Belum') ? selectedRevA : '';
+
+            revBSelect.innerHTML = buildOptions(masterReviewers, selectedRevB, '-- Pilih Reviewer B --');
+            revBSelect.value = (selectedRevB && selectedRevB !== '-' && selectedRevB !== 'Belum') ? selectedRevB : '';
+
+            renderMasterChips('editor');
+            renderMasterChips('reviewer');
+        }
+
+        function renderMasterChips(type) {
+            const list = type === 'editor' ? masterEditors : masterReviewers;
+            const container = document.getElementById(type === 'editor' ? 'masterEditorList' : 'masterReviewerList');
+            if (!container) return;
+
+            if (!list.length) {
+                container.innerHTML = `<span class="text-[11px] text-slate-400 italic">Daftar kosong. Tambahkan nama baru di atas.</span>`;
+                return;
+            }
+
+            container.innerHTML = list.map((name, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700">
+                    <span>${escapeHtml(name)}</span>
+                    <button type="button" onclick="removeMasterItem('${type}', ${idx})" class="text-slate-400 hover:text-rose-600 transition-colors" title="Hapus dari daftar">
+                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        function toggleManagePanel(type) {
+            const panel = document.getElementById(`manage-${type}-panel`);
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function addMasterItem(type) {
+            const input = document.getElementById(type === 'editor' ? 'newEditorInput' : 'newReviewerInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const list = type === 'editor' ? masterEditors : masterReviewers;
+            if (!list.includes(name)) {
+                list.push(name);
+                saveMasterLists();
+            }
+
+            const curEd = type === 'editor' ? name : document.getElementById('f_editor').value;
+            const curRevA = document.getElementById('f_reviewerA').value;
+            const curRevB = document.getElementById('f_reviewerB').value;
+            renderMasterDropdowns(curEd, curRevA, curRevB);
+
+            input.value = '';
+            showToast(`${type === 'editor' ? 'Editor' : 'Reviewer'} "${name}" ditambahkan ke daftar.`);
+        }
+
+        function removeMasterItem(type, idx) {
+            const list = type === 'editor' ? masterEditors : masterReviewers;
+            const removed = list[idx];
+            if (!removed) return;
+
+            list.splice(idx, 1);
+            saveMasterLists();
+
+            const curEd = document.getElementById('f_editor').value;
+            const curRevA = document.getElementById('f_reviewerA').value;
+            const curRevB = document.getElementById('f_reviewerB').value;
+            renderMasterDropdowns(curEd === removed ? '' : curEd, curRevA === removed ? '' : curRevA, curRevB === removed ? '' : curRevB);
+            showToast(`"${removed}" dihapus dari daftar ${type === 'editor' ? 'Editor' : 'Reviewer'}.`, 'info');
+        }
+
+        function clearSubmitRevisi() {
+            document.getElementById('f_submitRevisi').value = '';
+        }
+
+        // Konversi DD/MM/YYYY <-> YYYY-MM-DD untuk input type="date"
+        function toDateInputValue(str) {
+            if (!str || str === '-' || str === 'Belum' || str === 'Menunggu') return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            const parts = str.split('/');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function fromDateInputValue(val) {
+            if (!val) return '-';
+            const parts = val.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return val;
+        }
+
+        async function persistData(record, file = null) {
+            const payload = { action:'upsert_naskah', data:toApiRow(record) };
+            if (file) {
+                const base64 = await toBase64(file);
+                payload.fileBase64 = base64.split(',')[1];
+                payload.fileName = file.name;
+                payload.fileType = file.type || 'application/octet-stream';
+                payload.buktiBayar = { name:file.name, mimeType:file.type, base64:payload.fileBase64 };
+            }
+            await postToAppsScript(payload);
+            await new Promise(resolve => setTimeout(resolve, 900));
+            await loadData();
+        }
+
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 2. NAVIGASI TAB & SIDEBAR
+        // =========================================================================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+        }
+
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'naskah', 'drive', 'integrasi'];
+            const titles = {
+                dashboard: 'Dashboard & Edisi',
+                naskah: 'Data Naskah (21 Kolom — Fit 1 Layar)',
+                drive: 'Folder Google Drive (Per Edisi)',
+                integrasi: 'Integrasi & Code.gs'
+            };
+
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.classList.add('bg-brand-600', 'text-white');
+                    btn.classList.remove('hover:bg-slate-800', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-brand-600', 'text-white');
+                    btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+                }
+            });
+
+            document.getElementById('pageTitle').textContent = titles[tabName];
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebarBackdrop').classList.add('hidden');
+            }
+            if (tabName === 'drive') renderDriveExplorer();
+        }
+
+        // =========================================================================
+        // 3. FILTER & RENDER UTAMA
+        // =========================================================================
+        function updateEditionFilterOptions() {
+            const select = document.getElementById('editionFilter');
+            const currentVal = select.value;
+            const editions = [...new Set(jurnalData.map(d => d.terbit).filter(Boolean))].sort();
+
+            select.innerHTML = `<option value="ALL">Semua Edisi</option>`;
+            editions.forEach(ed => {
+                const opt = document.createElement('option');
+                opt.value = ed;
+                opt.textContent = `Edisi ${ed}`;
+                select.appendChild(opt);
+            });
+            if (editions.includes(currentVal)) select.value = currentVal;
+        }
+
+        function getFilteredData() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const ed = document.getElementById('editionFilter').value;
+
+            return jurnalData.filter(item => {
+                const matchEd = ed === 'ALL' || item.terbit === ed;
+                const matchQ = !q || [
+                    item.id, item.author, item.judul, item.afiliasi, item.kodeVa, item.terbit
+                ].some(f => (f || '').toLowerCase().includes(q));
+                return matchEd && matchQ;
+            });
+        }
+
+        function filterByEdition(edition) {
+            document.getElementById('editionFilter').value = edition;
+            applyFilters();
+            switchTab('naskah');
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('editionFilter').value = 'ALL';
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const filtered = getFilteredData();
+            renderDashboard(filtered);
+            renderCompactTable(filtered);
+            renderDriveExplorer();
+        }
+
+        // =========================================================================
+        // 4. RENDER DASHBOARD & EDISI
+        // =========================================================================
+        function renderDashboard(filtered) {
+            const total = jurnalData.length;
+            const siapLoa = jurnalData.filter(d => (d.loa || '').toLowerCase().includes('siap')).length;
+            const sudahBayar = jurnalData.filter(d => (d.sudahBayar || '').toLowerCase() === 'lunas').length;
+            const publish = jurnalData.filter(d => (d.publish || '').toLowerCase() === 'published').length;
+
+            const stats = [
+                { label: 'Total Naskah', val: total, icon: 'fa-file-lines', color: 'text-brand-600 bg-brand-50' },
+                { label: 'Siap Kirim LoA', val: siapLoa, icon: 'fa-paper-plane', color: 'text-amber-600 bg-amber-50' },
+                { label: 'Sudah Bayar (Lunas)', val: sudahBayar, icon: 'fa-wallet', color: 'text-emerald-600 bg-emerald-50' },
+                { label: 'Sudah Publish', val: publish, icon: 'fa-globe', color: 'text-purple-600 bg-purple-50' }
+            ];
+
+            document.getElementById('statCardsContainer').innerHTML = stats.map(s => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${s.color}">
+                        <i class="fa-solid ${s.icon} text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-slate-900 leading-none">${s.val}</div>
+                        <div class="text-xs font-medium text-slate-500 mt-1">${s.label}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Kartu Edisi Bulan Terbitan
+            const edMap = {};
+            jurnalData.forEach(d => {
+                const ed = d.terbit || 'Tanpa Edisi';
+                if (!edMap[ed]) edMap[ed] = { total: 0, loa: 0, lunas: 0, pub: 0 };
+                edMap[ed].total++;
+                if ((d.loa || '').toLowerCase().includes('terkirim')) edMap[ed].loa++;
+                if ((d.sudahBayar || '').toLowerCase() === 'lunas') edMap[ed].lunas++;
+                if ((d.publish || '').toLowerCase() === 'published') edMap[ed].pub++;
+            });
+
+            document.getElementById('editionCardsContainer').innerHTML = Object.keys(edMap).sort().map(ed => {
+                const info = edMap[ed];
+                return `
+                <button onclick="filterByEdition('${escapeHtml(ed)}')" class="text-left group bg-slate-50 hover:bg-brand-50/60 border border-slate-200 hover:border-brand-300 rounded-2xl p-4 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-folder text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900 group-hover:text-brand-700">Edisi ${escapeHtml(ed)}</h4>
+                                <p class="text-[11px] text-slate-500">Jurnal / ${escapeHtml(ed)}</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-brand-600 text-xs"></i>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 pt-2.5 border-t border-slate-200/80">
+                        <span><strong>${info.total}</strong> Naskah</span>
+                        <span class="text-blue-700"><strong>${info.loa}</strong> LoA Terkirim</span>
+                        <span class="text-emerald-700"><strong>${info.lunas}</strong> Lunas</span>
+                        <span class="text-purple-700"><strong>${info.pub}</strong> Publish</span>
+                    </div>
+                </button>`;
+            }).join('');
+
+            // Aktivitas Naskah Terkini
+            document.getElementById('recentListContainer').innerHTML = filtered.length ? filtered.slice(0, 4).map(d => {
+                const isSent = (d.loa || '').toLowerCase().includes('terkirim');
+                return `
+                <div class="px-5 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-brand-700">${escapeHtml(d.id)}</span>
+                            <span class="text-[11px] text-slate-400">&bull; Edisi ${escapeHtml(d.terbit)}</span>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(d.judul)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(d.author)} — ${escapeHtml(d.afiliasi)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${isSent ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">
+                            LoA: ${escapeHtml(d.loa)}
+                        </span>
+                        <button onclick="openLoaModal('${escapeHtml(d.id)}')" class="px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors">
+                            <i class="fa-solid fa-paper-plane mr-1"></i> LoA
+                        </button>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="px-5 py-10 text-center text-sm text-slate-400">Belum ada data naskah dari Google Sheets.</div>`;
+        }
+
+        // =========================================================================
+        // 5. RENDER TABEL RINGKAS 5 KOLOM + ACCORDION 21 KOLOM (FIT 1 LAYAR)
+        // =========================================================================
+        function toggleRowDetail(id) {
+            expandedRowId = (expandedRowId === id) ? null : id;
+            renderCompactTable(getFilteredData());
+        }
+
+        function chipClass(status, type) {
+            const s = (status || '').toLowerCase();
+            if (type === 'desk') {
+                if (s.includes('lolos')) return 'bg-emerald-100 text-emerald-700';
+                if (s.includes('revisi')) return 'bg-orange-100 text-orange-700';
+                if (s.includes('tolak')) return 'bg-rose-100 text-rose-700';
+                return 'bg-amber-100 text-amber-700';
+            }
+            if (type === 'rev') {
+                if (s === '-' || s.includes('belum') || !s) return 'bg-slate-100 text-slate-500';
+                return 'bg-emerald-100 text-emerald-700';
+            }
+            if (type === 'loa') {
+                if (s.includes('terkirim')) return 'bg-blue-100 text-blue-700';
+                if (s.includes('siap')) return 'bg-amber-100 text-amber-800';
+                return 'bg-slate-100 text-slate-500';
+            }
+            if (type === 'copy') {
+                if (s.includes('selesai')) return 'bg-emerald-100 text-emerald-700';
+                if (s.includes('proses')) return 'bg-indigo-100 text-indigo-700';
+                return 'bg-slate-100 text-slate-500';
+            }
+            if (type === 'pub') {
+                if (s.includes('published')) return 'bg-purple-100 text-purple-700';
+                return 'bg-slate-100 text-slate-500';
+            }
+            return 'bg-slate-100 text-slate-600';
+        }
+
+        function renderCompactTable(filtered) {
+            document.getElementById('totalFilteredCount').textContent = filtered.length;
+            const tbody = document.getElementById('compactTableBody');
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-400">Tidak ada naskah yang cocok dengan pencarian/filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const isOpen = expandedRowId === item.id;
+                const realIdx = jurnalData.findIndex(x => x.id === item.id);
+                const isLunas = (item.sudahBayar || '').toLowerCase() === 'lunas';
+
+                const mainRow = `
+                <tr onclick="toggleRowDetail('${escapeHtml(item.id)}')" class="cursor-pointer transition-colors hover:bg-blue-50/50 ${isOpen ? 'bg-blue-50/60' : ''}">
+                    <!-- Kolom 1: ID & Terbit -->
+                    <td class="px-4 py-3.5 align-top">
+                        <div class="font-bold text-brand-700 text-xs sm:text-sm">${escapeHtml(item.id)}</div>
+                        <div class="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
+                            <i class="fa-regular fa-calendar text-[11px] text-slate-400"></i> ${escapeHtml(item.terbit)}
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">No: ${escapeHtml(item.no)} &bull; Hal: ${escapeHtml(item.halaman)}</div>
+                    </td>
+
+                    <!-- Kolom 2: Judul & Author -->
+                    <td class="px-4 py-3.5 align-top">
+                        <div class="font-semibold text-slate-900 text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtml(item.judul)}</div>
+                        <div class="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-x-1.5">
+                            <span class="font-medium text-slate-700"><i class="fa-regular fa-user text-[11px] text-slate-400 mr-1"></i>${escapeHtml(item.author)}</span>
+                            <span class="text-slate-300 hidden sm:inline">&bull;</span>
+                            <span class="text-slate-500 text-[11px]">${escapeHtml(item.afiliasi)}</span>
+                        </div>
+                    </td>
+
+                    <!-- Kolom 3: Alur Editorial (Chips) -->
+                    <td class="px-4 py-3.5 align-top hidden md:table-cell">
+                        <div class="flex flex-wrap gap-1 text-[10px] font-semibold">
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.deskReview, 'desk')}" title="Desk Review: ${escapeHtml(item.deskReview)}">Desk</span>
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.reviewerA, 'rev')}" title="Reviewer A: ${escapeHtml(item.reviewerA)}">Rev A</span>
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.reviewerB, 'rev')}" title="Reviewer B: ${escapeHtml(item.reviewerB)}">Rev B</span>
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.loa, 'loa')}" title="LOA: ${escapeHtml(item.loa)}">LoA</span>
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.copyediting, 'copy')}" title="Copyediting: ${escapeHtml(item.copyediting)}">Copy</span>
+                            <span class="px-2 py-0.5 rounded-md ${chipClass(item.publish, 'pub')}" title="Publish: ${escapeHtml(item.publish)}">Pub</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-1.5 truncate">
+                            <i class="fa-solid fa-user-tie text-[10px] mr-1 text-slate-400"></i>Editor: ${escapeHtml(item.editor)}
+                        </div>
+                    </td>
+
+                    <!-- Kolom 4: Pembayaran -->
+                    <td class="px-4 py-3.5 align-top hidden sm:table-cell">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isLunas ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            <i class="fa-solid ${isLunas ? 'fa-circle-check' : 'fa-clock'} text-[10px]"></i>
+                            ${escapeHtml(item.sudahBayar)}
+                        </span>
+                        <div class="text-[11px] text-slate-500 mt-1 font-medium">${escapeHtml(item.jalur)}</div>
+                    </td>
+
+                    <!-- Kolom 5: Aksi -->
+                    <td class="px-4 py-3.5 align-top text-center" onclick="event.stopPropagation()">
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="openLoaModal('${escapeHtml(item.id)}')" class="w-full px-2.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> Kirim LoA
+                            </button>
+                            <div class="flex gap-1">
+                                <button onclick="toggleRowDetail('${escapeHtml(item.id)}')" class="flex-1 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium rounded-lg transition-colors flex items-center justify-center gap-1">
+                                    <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
+                                    <span>${isOpen ? 'Tutup' : '21 Kolom'}</span>
+                                </button>
+                                <button onclick="openModal(${realIdx})" class="px-2 py-1 bg-slate-100 hover:bg-brand-50 hover:text-brand-600 text-slate-600 text-[11px] rounded-lg transition-colors" title="Edit Naskah">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>`;
+
+                // Detail Accordion: 21 Kolom Lengkap dalam Grid 4 Kolom
+                const detailRow = isOpen ? `
+                <tr class="bg-slate-50/90 border-b-2 border-brand-200 accordion-open">
+                    <td colspan="5" class="p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                                <i class="fa-solid fa-table-cells text-brand-600"></i> Detail Lengkap 21 Kolom — ${escapeHtml(item.id)}
+                            </span>
+                            <button onclick="openModal(${realIdx})" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit Data Ini
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">1. Terbit</span><span class="font-semibold text-slate-800">${escapeHtml(item.terbit)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">2. No</span><span class="font-semibold text-slate-800">${escapeHtml(item.no)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">3. ID</span><span class="font-bold text-brand-700">${escapeHtml(item.id)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">4. Author</span><span class="font-semibold text-slate-800">${escapeHtml(item.author)}</span></div>
+
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">5. Email Corresponding Author</span><span class="font-medium text-slate-800 break-all">${escapeHtml(item.email)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">6. Afiliasi</span><span class="font-medium text-slate-800">${escapeHtml(item.afiliasi)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200 sm:col-span-2"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">7. Judul</span><span class="font-semibold text-slate-900">${escapeHtml(item.judul)}</span></div>
+
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">8. Desk Review</span><span class="font-semibold text-slate-800">${escapeHtml(item.deskReview)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">9. Submit Revisi</span><span class="font-medium text-slate-800">${escapeHtml(item.submitRevisi)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">10. Editor</span><span class="font-medium text-slate-800">${escapeHtml(item.editor)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">11. Reviewer A</span><span class="font-medium text-slate-800">${escapeHtml(item.reviewerA)}</span></div>
+
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">12. Reviewer B</span><span class="font-medium text-slate-800">${escapeHtml(item.reviewerB)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">13. LOA</span><span class="font-semibold text-blue-700">${escapeHtml(item.loa)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">14. Copyediting</span><span class="font-medium text-slate-800">${escapeHtml(item.copyediting)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">15. PUBLISH</span><span class="font-semibold text-purple-700">${escapeHtml(item.publish)}</span></div>
+
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">16. Halaman</span><span class="font-medium text-slate-800">${escapeHtml(item.halaman)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">17. Urutan Publish</span><span class="font-medium text-slate-800">${escapeHtml(item.urutanPublish)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">18. SUDAH BAYAR</span><span class="font-semibold ${isLunas ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(item.sudahBayar)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">19. KODE VA</span><span class="font-mono font-medium text-slate-800">${escapeHtml(item.kodeVa)}</span></div>
+
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200"><span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">20. JALUR</span><span class="font-medium text-slate-800">${escapeHtml(item.jalur)}</span></div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200 sm:col-span-3 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">21. BUKTI BAYAR</span>
+                                    ${item.buktiBayar ? `<a href="${escapeHtml(item.buktiBayar)}" target="_blank" class="text-brand-600 hover:underline font-medium flex items-center gap-1.5"><i class="fa-solid fa-up-right-from-square text-[10px]"></i> Lihat Bukti Bayar di Google Drive</a>` : `<span class="text-slate-400">Belum diunggah</span>`}
+                                </div>
+                                <button onclick="deleteNaskah(${realIdx})" class="px-2.5 py-1 text-[11px] font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>` : '';
+
+                return mainRow + detailRow;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 6. MODAL KIRIM LoA OTOMATIS (DRAG & DROP PDF + SIMULASI / APPS SCRIPT)
+        // =========================================================================
+        function openLoaModal(id) {
+            const item = jurnalData.find(d => d.id === id);
+            if (!item) return;
+
+            selectedLoaFile = null;
+            document.getElementById('loaFileInput').value = '';
+            document.getElementById('dropZonePlaceholder').classList.remove('hidden');
+            document.getElementById('dropZoneSelected').classList.add('hidden');
+
+            document.getElementById('loaNaskahId').value = item.id;
+            document.getElementById('loaSubtitle').textContent = `${item.id} • Otomatis masuk folder Jurnal / ${item.terbit} / LoA`;
+            document.getElementById('loaEmail').value = item.email;
+            document.getElementById('loaSubject').value = `Letter of Acceptance (LoA) - ${item.id} | Edisi ${item.terbit}`;
+            document.getElementById('loaBody').value =
+`Yth. ${item.author},
+
+Dengan hormat,
+Selamat! Naskah Anda dengan rincian sebagai berikut:
+• ID Naskah      : ${item.id}
+• Judul          : "${item.judul}"
+• Edisi Terbitan : ${item.terbit}
+
+Telah DITERIMA (Accepted) untuk dipublikasikan pada jurnal kami. Bersama email ini kami lampirkan file PDF Letter of Acceptance (LoA) resmi sebagai bukti penerimaan.
+
+Terima kasih atas kepercayaan dan kontribusi ilmiah Anda.
+
+Salam hormat,
+Tim Redaksi Jurnal`;
+
+            document.getElementById('loaModal').classList.remove('hidden');
+        }
+
+        function closeLoaModal() {
+            document.getElementById('loaModal').classList.add('hidden');
+        }
+
+        function handleLoaFileSelect(file) {
+            if (!file) return;
+            if (file.type !== 'application/pdf') {
+                showToast('Harap pilih file berformat PDF.', 'error');
+                return;
+            }
+            selectedLoaFile = file;
+            document.getElementById('dropZonePlaceholder').classList.add('hidden');
+            document.getElementById('dropZoneSelected').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileSize').textContent = `${(file.size / 1024).toFixed(1)} KB • PDF Document`;
+        }
+
+        // Drag & Drop events
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropZone.classList.add('border-brand-500', 'bg-brand-50/60');
+            });
         });
-        document.getElementById("naskahDialog").close();
-        setTimeout(fetchRows, 1200);
-      } catch (err) {
-        document.getElementById("apiLog").textContent = "Error doPost: " + err.message;
-        setStatus("Gagal menyimpan", "#ef4444");
-      }
-    });
-
-    document.getElementById("saveUrlBtn").addEventListener("click", () => {
-      const val = document.getElementById("scriptUrlInput").value.trim();
-      if (val) localStorage.setItem(URL_STORAGE_KEY, val);
-      fetchRows();
-    });
-
-    document.getElementById("testApiBtn").addEventListener("click", fetchRows);
-    document.getElementById("refreshBtn").addEventListener("click", fetchRows);
-    document.getElementById("searchInput").addEventListener("input", renderAll);
-    document.getElementById("editionFilter").addEventListener("change", renderAll);
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const csvLines = [HEADERS.map(h => `"${h.replace(/"/g, '""')}"`).join(",")];
-      rows.forEach(r => {
-        csvLines.push(HEADERS.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
-      });
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "Data_Naskah.csv";
-      a.click();
-    });
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const v = btn.dataset.view;
-        ["dashboard", "table", "sync"].forEach(id => {
-          document.getElementById("view-" + id).style.display = (id === v) ? "" : "none";
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropZone.classList.remove('border-brand-500', 'bg-brand-50/60');
+            });
         });
-      });
-    });
+        dropZone.addEventListener('drop', e => {
+            const file = e.dataTransfer.files[0];
+            if (file) handleLoaFileSelect(file);
+        });
 
-    initUi();
-    fetchRows();
-  
-    // Judul halaman mengikuti menu aktif; fungsi navigasi asli tetap digunakan.
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const titles = { dashboard: "Dashboard", table: "Data Naskah (21 Kolom)", sync: "Koneksi & Log" };
-        document.getElementById("pageTitle").textContent = titles[btn.dataset.view] || "JurnalManager";
-      });
-    });
-    document.getElementById("cancelBtnBottom").addEventListener("click", () => {
-      document.getElementById("naskahDialog").close();
-    });
-  </script>
+        async function submitLoA(e) {
+            e.preventDefault();
+            if (!selectedLoaFile) {
+                showToast('Silakan unggah file PDF LoA terlebih dahulu.', 'error');
+                return;
+            }
+
+            const id = document.getElementById('loaNaskahId').value;
+            const item = jurnalData.find(d => d.id === id);
+            if (!item) return;
+
+            const btn = document.getElementById('btnSubmitLoA');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan ke Drive & Mengirim Gmail...</span>`;
+
+            try {
+                const base64 = await toBase64(selectedLoaFile);
+                await postToAppsScript({
+                    action:'sendLoA', id:item.id, terbit:item.terbit,
+                    email:document.getElementById('loaEmail').value.trim(),
+                    subject:document.getElementById('loaSubject').value.trim(),
+                    body:document.getElementById('loaBody').value,
+                    fileName:selectedLoaFile.name, mimeType:selectedLoaFile.type || 'application/pdf',
+                    fileBase64:base64.split(',')[1]
+                });
+                await new Promise(resolve => setTimeout(resolve, 900));
+                await loadData();
+                closeLoaModal();
+                showToast('Permintaan pengiriman LoA telah dikirim ke Apps Script. Periksa Gmail dan Google Drive.');
+            } catch (error) {
+                showToast('Gagal mengirim LoA: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>Kirim LoA Sekarang</span>`;
+            }
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = err => reject(err);
+            });
+        }
+
+        // =========================================================================
+        // 7. FOLDER GOOGLE DRIVE VISUAL EXPLORER (Jurnal -> [YYYY-MM] -> LoA / Bukti Bayar)
+        // =========================================================================
+        function setDrivePath(edition, sub) {
+            currentDriveEdition = edition;
+            currentDriveSub = sub;
+            renderDriveExplorer();
+        }
+
+        function renderDriveExplorer() {
+            const lvl1 = document.getElementById('driveLevel1');
+            const lvl2 = document.getElementById('driveLevel2');
+            const lvl3 = document.getElementById('driveLevel3');
+            const sep1 = document.getElementById('driveSep1');
+            const sep2 = document.getElementById('driveSep2');
+            const crumbEd = document.getElementById('driveCrumbEdition');
+            const crumbSub = document.getElementById('driveCrumbSub');
+
+            if (!currentDriveEdition) {
+                lvl1.classList.remove('hidden');
+                lvl2.classList.add('hidden');
+                lvl3.classList.add('hidden');
+                sep1.classList.add('hidden');
+                sep2.classList.add('hidden');
+                crumbEd.classList.add('hidden');
+                crumbSub.classList.add('hidden');
+
+                const edCounts = {};
+                jurnalData.forEach(d => {
+                    const ed = d.terbit || 'Tanpa_Edisi';
+                    edCounts[ed] = (edCounts[ed] || 0) + 1;
+                });
+
+                lvl1.innerHTML = Object.keys(edCounts).sort().map(ed => `
+                    <div onclick="setDrivePath('${escapeHtml(ed)}', null)" class="cursor-pointer group bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-2xl p-4 transition-all">
+                        <div class="flex items-start justify-between">
+                            <i class="fa-solid fa-folder text-4xl text-amber-400 group-hover:scale-105 transition-transform"></i>
+                            <span class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full">${edCounts[ed]} naskah</span>
+                        </div>
+                        <h4 class="mt-3 font-bold text-sm text-slate-900 group-hover:text-brand-700">${escapeHtml(ed)}</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Subfolder: LoA & Bukti Bayar</p>
+                    </div>
+                `).join('');
+            } else if (!currentDriveSub) {
+                lvl1.classList.add('hidden');
+                lvl2.classList.remove('hidden');
+                lvl3.classList.add('hidden');
+                sep1.classList.remove('hidden');
+                crumbEd.classList.remove('hidden');
+                crumbEd.textContent = currentDriveEdition;
+                sep2.classList.add('hidden');
+                crumbSub.classList.add('hidden');
+
+                const items = jurnalData.filter(d => d.terbit === currentDriveEdition);
+                const loaCount = items.filter(d => (d.loa || '').toLowerCase().includes('terkirim')).length;
+                const buktiCount = items.filter(d => Boolean(d.buktiBayar)).length;
+
+                document.getElementById('driveSubfoldersGrid').innerHTML = `
+                    <div onclick="setDrivePath('${escapeHtml(currentDriveEdition)}', 'LoA')" class="cursor-pointer group bg-blue-50/60 hover:bg-blue-50 border border-blue-200 rounded-2xl p-5 transition-all">
+                        <div class="flex items-start justify-between">
+                            <i class="fa-solid fa-folder-open text-4xl text-blue-500"></i>
+                            <span class="text-xs font-semibold bg-white text-blue-700 px-2.5 py-0.5 rounded-full border border-blue-200">${loaCount} file PDF</span>
+                        </div>
+                        <h4 class="mt-3 font-bold text-sm text-slate-900">LoA</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Arsip PDF Letter of Acceptance</p>
+                    </div>
+                    <div onclick="setDrivePath('${escapeHtml(currentDriveEdition)}', 'Bukti Bayar')" class="cursor-pointer group bg-emerald-50/60 hover:bg-emerald-50 border border-emerald-200 rounded-2xl p-5 transition-all">
+                        <div class="flex items-start justify-between">
+                            <i class="fa-solid fa-folder-open text-4xl text-emerald-500"></i>
+                            <span class="text-xs font-semibold bg-white text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">${buktiCount} file</span>
+                        </div>
+                        <h4 class="mt-3 font-bold text-sm text-slate-900">Bukti Bayar</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Arsip Bukti Pembayaran & VA</p>
+                    </div>
+                `;
+            } else {
+                lvl1.classList.add('hidden');
+                lvl2.classList.add('hidden');
+                lvl3.classList.remove('hidden');
+                sep1.classList.remove('hidden');
+                sep2.classList.remove('hidden');
+                crumbEd.classList.remove('hidden');
+                crumbEd.textContent = currentDriveEdition;
+                crumbSub.classList.remove('hidden');
+                crumbSub.textContent = currentDriveSub;
+
+                const items = jurnalData.filter(d => d.terbit === currentDriveEdition);
+                const grid = document.getElementById('driveFilesGrid');
+
+                if (currentDriveSub === 'LoA') {
+                    const sentItems = items.filter(d => (d.loa || '').toLowerCase().includes('terkirim'));
+                    grid.innerHTML = sentItems.length ? sentItems.map(d => `
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-white flex items-start gap-3">
+                            <i class="fa-solid fa-file-pdf text-2xl text-rose-500 shrink-0 mt-0.5"></i>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-800 truncate">LoA_${escapeHtml(d.id)}.pdf</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(d.author)}</p>
+                                <p class="text-[10px] text-blue-600 font-medium mt-1">${escapeHtml(d.loa)}</p>
+                            </div>
+                        </div>
+                    `).join('') : `<p class="text-sm text-slate-400 col-span-full py-6 text-center">Belum ada file PDF LoA yang terkirim di edisi ini.</p>`;
+                } else {
+                    const paidItems = items.filter(d => Boolean(d.buktiBayar));
+                    grid.innerHTML = paidItems.length ? paidItems.map(d => `
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-white flex items-start gap-3">
+                            <i class="fa-solid fa-file-invoice-dollar text-2xl text-emerald-500 shrink-0 mt-0.5"></i>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-800 truncate">Bukti_${escapeHtml(d.id)}.pdf</p>
+                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(d.author)} &bull; VA: ${escapeHtml(d.kodeVa)}</p>
+                                <a href="${escapeHtml(d.buktiBayar)}" target="_blank" class="inline-block text-[10px] text-emerald-600 font-semibold hover:underline mt-1">Buka di Google Drive &rarr;</a>
+                            </div>
+                        </div>
+                    `).join('') : `<p class="text-sm text-slate-400 col-span-full py-6 text-center">Belum ada bukti bayar yang diunggah di edisi ini.</p>`;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 8. MODAL TAMBAH / EDIT NASKAH
+        // =========================================================================
+        function switchModalTab(num) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`mpanel-${i}`).classList.toggle('hidden', i !== num);
+                const btn = document.getElementById(`mtab-${i}`);
+                if (i === num) {
+                    btn.classList.add('border-brand-600', 'text-brand-700', 'font-semibold');
+                    btn.classList.remove('border-transparent', 'text-slate-500');
+                } else {
+                    btn.classList.remove('border-brand-600', 'text-brand-700', 'font-semibold');
+                    btn.classList.add('border-transparent', 'text-slate-500');
+                }
+            }
+        }
+
+        function openModal(index = -1) {
+            document.getElementById('naskahForm').reset();
+            document.getElementById('editIndex').value = index;
+            document.getElementById('manage-editor-panel').classList.add('hidden');
+            document.getElementById('manage-reviewer-panel').classList.add('hidden');
+            switchModalTab(1);
+
+            if (index >= 0) {
+                const d = jurnalData[index];
+                document.getElementById('modalTitle').textContent = `Edit Naskah: ${d.id}`;
+                document.getElementById('f_terbit').value = d.terbit || '';
+                document.getElementById('f_no').value = d.no || '';
+                document.getElementById('f_id').value = d.id || '';
+                document.getElementById('f_author').value = d.author || '';
+                document.getElementById('f_email').value = d.email || '';
+                document.getElementById('f_afiliasi').value = d.afiliasi || '';
+                document.getElementById('f_judul').value = d.judul || '';
+                document.getElementById('f_deskReview').value = d.deskReview || 'Menunggu';
+                document.getElementById('f_submitRevisi').value = toDateInputValue(d.submitRevisi);
+                renderMasterDropdowns(d.editor || '', d.reviewerA || '', d.reviewerB || '');
+                document.getElementById('f_loa').value = d.loa || '';
+                document.getElementById('f_copyediting').value = d.copyediting || 'Belum';
+                document.getElementById('f_publish').value = d.publish || 'Belum';
+                document.getElementById('f_halaman').value = d.halaman || '';
+                document.getElementById('f_urutanPublish').value = d.urutanPublish || '';
+                document.getElementById('f_sudahBayar').value = d.sudahBayar || 'Belum';
+                document.getElementById('f_kodeVa').value = d.kodeVa || '';
+                document.getElementById('f_jalur').value = d.jalur || 'Reguler';
+                document.getElementById('f_buktiBayar').value = d.buktiBayar || '';
+            } else {
+                document.getElementById('modalTitle').textContent = 'Tambah Naskah Baru';
+                const nextNo = jurnalData.length + 1;
+                document.getElementById('f_no').value = nextNo;
+                document.getElementById('f_id').value = `JRN-2702-${String(nextNo).padStart(3, '0')}`;
+                document.getElementById('f_terbit').value = '2027-02';
+                document.getElementById('f_submitRevisi').value = '';
+                renderMasterDropdowns('', '', '');
+            }
+
+            document.getElementById('naskahModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('naskahModal').classList.add('hidden');
+        }
+
+        async function saveNaskah(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editIndex').value, 10);
+            const record = {
+                terbit: document.getElementById('f_terbit').value.trim(),
+                no: document.getElementById('f_no').value.trim(),
+                id: document.getElementById('f_id').value.trim(),
+                author: document.getElementById('f_author').value.trim(),
+                email: document.getElementById('f_email').value.trim(),
+                afiliasi: document.getElementById('f_afiliasi').value.trim(),
+                judul: document.getElementById('f_judul').value.trim(),
+                deskReview: document.getElementById('f_deskReview').value,
+                submitRevisi: fromDateInputValue(document.getElementById('f_submitRevisi').value),
+                editor: document.getElementById('f_editor').value || '-',
+                reviewerA: document.getElementById('f_reviewerA').value || '-',
+                reviewerB: document.getElementById('f_reviewerB').value || '-',
+                loa: document.getElementById('f_loa').value.trim(),
+                copyediting: document.getElementById('f_copyediting').value,
+                publish: document.getElementById('f_publish').value,
+                halaman: document.getElementById('f_halaman').value.trim(),
+                urutanPublish: document.getElementById('f_urutanPublish').value.trim(),
+                sudahBayar: document.getElementById('f_sudahBayar').value,
+                kodeVa: document.getElementById('f_kodeVa').value.trim(),
+                jalur: document.getElementById('f_jalur').value,
+                buktiBayar: document.getElementById('f_buktiBayar').value.trim(),
+                loaFileUrl: index >= 0 ? (jurnalData[index].loaFileUrl || '') : ''
+            };
+
+            const fileInput = document.getElementById('f_buktiFile');
+            const proofFile = fileInput && fileInput.files ? fileInput.files[0] : null;
+            try {
+                await persistData(record, proofFile);
+                closeModal();
+                showToast(`Permintaan penyimpanan naskah ${record.id} telah dikirim ke Google Sheets.`);
+            } catch (error) {
+                showToast('Gagal mengirim data: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteNaskah(index) {
+            const d = jurnalData[index];
+            if (!d || !confirm(`Hapus naskah ${d.id}? Pastikan Web App mendukung action delete_naskah.`)) return;
+            try {
+                await postToAppsScript({action:'delete_naskah', id:d.id});
+                await new Promise(resolve => setTimeout(resolve, 700));
+                await loadData();
+                showToast(`Permintaan penghapusan ${d.id} telah dikirim.`);
+            } catch (error) {
+                showToast('Gagal menghapus naskah: ' + error.message, 'error');
+            }
+        }
+
+        // =========================================================================
+        // 9. EXPORT CSV, APPS SCRIPT & TOAST
+        // =========================================================================
+        function exportToCSV() {
+            const headers = [
+                "Terbit", "No", "ID", "Author", "Email Corresponding Author", "Afiliasi",
+                "Judul", "Desk Review", "Submit Revisi", "Editor", "Reviewer A", "Reviewer B",
+                "LOA", "Copyediting", "PUBLISH", "Halaman", "Urutan Publish",
+                "SUDAH BAYAR", "KODE VA", "JALUR", "BUKTI BAYAR"
+            ];
+            const rows = getFilteredData().map(d => [
+                d.terbit, d.no, d.id, d.author, d.email, d.afiliasi,
+                d.judul, d.deskReview, d.submitRevisi, d.editor, d.reviewerA, d.reviewerB,
+                d.loa, d.copyediting, d.publish, d.halaman, d.urutanPublish,
+                d.sudahBayar, d.kodeVa, d.jalur, d.buktiBayar
+            ]);
+            const csv = [
+                headers.map(h => `"${h}"`).join(','),
+                ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Data_Jurnal_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function loadScriptUrlStatus() {
+            const url = getScriptUrl();
+            document.getElementById('scriptUrlInput').value = url;
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncStatusText');
+            if (url) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                text.textContent = 'URL Web App tersimpan';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                text.textContent = 'Menunggu koneksi Sheets';
+            }
+        }
+
+        function saveScriptUrl() {
+            const url = document.getElementById('scriptUrlInput').value.trim();
+            if (!url) return showToast('Masukkan URL Web App terlebih dahulu.', 'error');
+            localStorage.setItem(SCRIPT_URL_KEY, url);
+            loadScriptUrlStatus();
+            showToast('URL Web App tersimpan. Memuat ulang data...');
+            loadData();
+        }
+
+        function clearScriptUrl() {
+            localStorage.removeItem(SCRIPT_URL_KEY);
+            loadScriptUrlStatus();
+            showToast('URL khusus dihapus. Menggunakan URL bawaan.', 'info');
+            loadData();
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('appsScriptCodeBlock').innerText;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Kode Code.gs berhasil disalin ke clipboard!');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                info: 'bg-slate-900 text-white border-blue-500',
+                error: 'bg-rose-600 text-white border-rose-800'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                info: 'fa-circle-info text-blue-400',
+                error: 'fa-circle-exclamation text-white'
+            };
+            el.className = `toast-enter flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-medium ${styles[type] || styles.success}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-sm"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 3500);
+        }
+
+        // Inisialisasi
+        window.onload = function() {
+            loadData();
+            updateEditionFilterOptions();
+            applyFilters();
+        };
+    </script>
 </body>
 </html>
